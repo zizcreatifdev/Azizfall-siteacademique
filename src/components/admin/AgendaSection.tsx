@@ -39,7 +39,8 @@ const EMPTY: Omit<Event, "id"> = {
 };
 
 const FIX_SQL = `ALTER TABLE public.evenements ADD COLUMN IF NOT EXISTS lieu TEXT;
-ALTER TABLE public.evenements ADD COLUMN IF NOT EXISTS lien TEXT;`;
+ALTER TABLE public.evenements ADD COLUMN IF NOT EXISTS lien TEXT;
+NOTIFY pgrst, 'reload schema';`;
 
 function isPast(date: string) {
   return new Date(date) < new Date(new Date().toDateString());
@@ -64,8 +65,8 @@ function MigrationHelper({ onFixed }: { onFixed: () => void }) {
         <div className="flex-1">
           <p className="font-dm-sans text-sm font-semibold text-foreground mb-1">Colonnes manquantes dans la base de données</p>
           <p className="font-dm-sans text-xs text-foreground/50 mb-4">
-            Les champs <strong>Lieu</strong> et <strong>Lien</strong> n'existent pas encore dans votre table.
-            Copiez le SQL ci-dessous et exécutez-le dans <strong>Supabase → SQL Editor</strong>, puis rechargez.
+            Les colonnes <strong>lieu</strong> et <strong>lien</strong> sont absentes ou le cache Supabase n'est pas rechargé.
+            Copiez et exécutez ce SQL dans <strong>Supabase → SQL Editor</strong> (les 3 lignes d'un coup), puis cliquez "Recharger".
           </p>
           <div className="relative">
             <pre className="bg-background rounded-sm border border-foreground/10 px-4 py-3 font-mono text-xs text-foreground/70 overflow-x-auto">{FIX_SQL}</pre>
@@ -97,9 +98,22 @@ export function AgendaSection() {
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const { data, error: err } = await supabase.from("evenements").select("*").order("date", { ascending: false });
-    if (err) setError(err.message);
-    else setEvents((data ?? []) as Event[]);
+    // Essai 1 : colonnes de base seulement (toujours présentes)
+    const { data, error: err } = await supabase
+      .from("evenements")
+      .select("id,titre,description,date,heure_debut,heure_fin,type")
+      .order("date", { ascending: false });
+    if (err) { setError(err.message); setLoading(false); return; }
+    // Essai 2 : enrichir avec lieu/lien si elles existent (silencieux si absent)
+    const { data: full } = await supabase
+      .from("evenements")
+      .select("id,lieu,lien")
+      .order("date", { ascending: false });
+    const enriched = (data ?? []).map((e) => {
+      const extra = full?.find((f) => f.id === e.id);
+      return { ...e, lieu: extra?.lieu ?? null, lien: extra?.lien ?? null };
+    });
+    setEvents(enriched as Event[]);
     setLoading(false);
   }, []);
 
