@@ -23,7 +23,7 @@ export function RdvSection() {
   async function save() {
     if (!profilId) { toast.error("Profil introuvable"); return; }
     setSaving(true);
-    const clean = url.trim().replace(/^https?:\/\/cal\.com\//, "").replace(/\/$/, "");
+    const clean = url.trim().replace(/^https?:\/\/cal\.com\//, "").replace(/^cal\.com\//, "").replace(/\/$/, "");
     const full = clean ? `https://cal.com/${clean}` : "";
     const { error } = await supabase.from("profil").update({ calcom_url: full || null }).eq("id", profilId);
     if (error) toast.error("Erreur : " + error.message);
