@@ -126,7 +126,6 @@ function Contact() {
               <p className="font-dm-sans text-[10px] uppercase tracking-widest text-foreground/30 mb-3">Je peux vous aider pour</p>
               <ul className="font-dm-sans text-sm text-foreground/50 space-y-1.5">
                 <li>— Collaborations de recherche</li>
-                <li>— Encadrement & direction de thèse</li>
                 <li>— Interventions & conférences</li>
                 <li>— Partenariats académiques</li>
               </ul>
