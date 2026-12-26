@@ -102,7 +102,7 @@ export function AgendaSection() {
     const { data, error: err } = await supabase
       .from("evenements")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("date", { ascending: false });
     if (err) { setError(err.message); setLoading(false); return; }
     setEvents((data ?? []) as Event[]);
     setLoading(false);
@@ -158,17 +158,27 @@ export function AgendaSection() {
   const displayed = tab === "upcoming" ? upcoming : past;
 
   if (error) {
+    const needsMigration = error.includes("does not exist");
     return (
-      <div className="flex flex-col gap-4">
-        <div className="rounded-sm border border-red-500/20 bg-red-500/5 p-5 flex items-start gap-3">
-          <AlertTriangle className="h-5 w-5 text-red-400 shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <p className="font-dm-sans text-sm font-semibold text-foreground mb-1">Erreur Supabase</p>
-            <p className="font-mono text-xs text-foreground/60 break-all">{error}</p>
-            <button onClick={load} className="mt-3 font-dm-sans text-xs text-primary hover:underline">Réessayer</button>
-          </div>
+      <div className="rounded-sm border border-red-500/20 bg-red-500/5 p-5 flex items-start gap-3">
+        <AlertTriangle className="h-5 w-5 text-red-400 shrink-0 mt-0.5" />
+        <div className="flex-1">
+          <p className="font-dm-sans text-sm font-semibold text-foreground mb-1">Erreur base de données</p>
+          <p className="font-mono text-xs text-foreground/60 break-all mb-3">{error}</p>
+          {needsMigration && (
+            <div className="mb-3 rounded-sm bg-background border border-foreground/10 p-3">
+              <p className="font-dm-sans text-xs text-foreground/50 mb-2">Exécutez ce SQL dans <strong>Supabase → SQL Editor</strong> :</p>
+              <pre className="font-mono text-[10px] text-foreground/70 whitespace-pre-wrap">{`ALTER TABLE public.evenements ADD COLUMN IF NOT EXISTS date DATE;
+ALTER TABLE public.evenements ADD COLUMN IF NOT EXISTS heure_debut TEXT;
+ALTER TABLE public.evenements ADD COLUMN IF NOT EXISTS heure_fin TEXT;
+ALTER TABLE public.evenements ADD COLUMN IF NOT EXISTS lieu TEXT;
+ALTER TABLE public.evenements ADD COLUMN IF NOT EXISTS lien TEXT;
+ALTER TABLE public.evenements ADD COLUMN IF NOT EXISTS type TEXT DEFAULT 'conference';
+NOTIFY pgrst, 'reload schema';`}</pre>
+            </div>
+          )}
+          <button onClick={load} className="font-dm-sans text-xs text-primary hover:underline">Réessayer</button>
         </div>
-        <MigrationHelper onFixed={load} />
       </div>
     );
   }
