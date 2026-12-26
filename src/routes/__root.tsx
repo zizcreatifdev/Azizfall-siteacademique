@@ -1,7 +1,6 @@
 import { createRootRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Layout } from "@/components/Layout";
-import CustomCursor from "@/components/CustomCursor";
 import { Toaster } from "sonner";
 
 export const Route = createRootRoute({
@@ -14,7 +13,6 @@ function Root() {
 
   return (
     <ThemeProvider>
-      <CustomCursor />
       {isAdmin ? (
         <Outlet />
       ) : (

@@ -25,7 +25,7 @@ function Navbar() {
           <img
             src="/Logo_AAF-01.svg"
             alt="AAF"
-            className="h-8 dark:invert transition-opacity hover:opacity-70"
+            className="h-11 dark:invert transition-opacity hover:opacity-70"
             onError={(e) => {
               const img = e.target as HTMLImageElement;
               img.style.display = "none";
