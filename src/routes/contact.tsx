@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Clock, Banknote, Loader2 } from "lucide-react";
@@ -19,42 +19,16 @@ type Poste = { id: string; titre: string; duree: string | null; remuneration: nu
 const SUBJECTS = ["Collaboration", "Recherche", "Cours", "Recrutement", "Rendez-vous", "Autre"];
 
 function CalEmbed({ url }: { url: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const initialized = useRef(false);
-
-  useEffect(() => {
-    if (initialized.current || !ref.current) return;
-    initialized.current = true;
-    const slug = url.replace(/^https?:\/\/cal\.com\//, "").replace(/\/$/, "");
-
-    // If script already loaded (e.g. from a previous mount), init directly
-    // @ts-expect-error
-    if (window.Cal) {
-      // @ts-expect-error
-      window.Cal("init", { origin: "https://cal.com" });
-      // @ts-expect-error
-      window.Cal("inline", { elementOrSelector: "#cal-embed-contact", calLink: slug });
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.src = "https://app.cal.com/embed/embed.js";
-    script.async = true;
-    script.onload = () => {
-      // @ts-expect-error
-      if (window.Cal) {
-        // @ts-expect-error
-        window.Cal("init", { origin: "https://cal.com" });
-        // @ts-expect-error
-        window.Cal("inline", { elementOrSelector: "#cal-embed-contact", calLink: slug });
-      }
-    };
-    document.head.appendChild(script);
-  }, [url]);
-
+  const src = url.replace(/\/?$/, "") + "?embed=true&hideEventTypeDetails=0&layout=month_view";
   return (
-    <div ref={ref} className="mt-6">
-      <div id="cal-embed-contact" style={{ width: "100%", height: "680px", overflow: "scroll" }} />
+    <div className="mt-6 rounded-sm overflow-hidden border border-foreground/10">
+      <iframe
+        src={src}
+        title="Réserver un rendez-vous"
+        frameBorder="0"
+        style={{ width: "100%", height: "700px", display: "block" }}
+        allow="payment"
+      />
     </div>
   );
 }
