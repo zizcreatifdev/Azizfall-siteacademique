@@ -20,6 +20,7 @@ const CandidaturesSection = lazy(() => import("@/components/admin/CandidaturesSe
 const AProposSection = lazy(() => import("@/components/admin/AProposSection").then((m) => ({ default: m.AProposSection })));
 const AgendaSection = lazy(() => import("@/components/admin/AgendaSection").then((m) => ({ default: m.AgendaSection })));
 const CollaborateursSection = lazy(() => import("@/components/admin/CollaborateursSection").then((m) => ({ default: m.CollaborateursSection })));
+const RdvSection = lazy(() => import("@/components/admin/RdvSection").then((m) => ({ default: m.RdvSection })));
 
 export const Route = createFileRoute("/admin/_auth/dashboard")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -73,6 +74,7 @@ function TabContent({ tab }: { tab: string }) {
     case "candidatures": return <Suspense fallback={<SectionFallback />}><CandidaturesSection /></Suspense>;
     case "agenda": return <Suspense fallback={<SectionFallback />}><AgendaSection /></Suspense>;
     case "collaborateurs": return <Suspense fallback={<SectionFallback />}><CollaborateursSection /></Suspense>;
+    case "rdv": return <Suspense fallback={<SectionFallback />}><RdvSection /></Suspense>;
     case "apropos": return <Suspense fallback={<SectionFallback />}><AProposSection /></Suspense>;
     default: return <Soon label={TABS.find((t) => t.id === tab)?.label ?? tab} />;
   }
