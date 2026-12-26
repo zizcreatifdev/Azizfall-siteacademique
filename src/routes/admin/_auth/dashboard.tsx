@@ -21,6 +21,9 @@ const AProposSection = lazy(() => import("@/components/admin/AProposSection").th
 const AgendaSection = lazy(() => import("@/components/admin/AgendaSection").then((m) => ({ default: m.AgendaSection })));
 
 export const Route = createFileRoute("/admin/_auth/dashboard")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    section: (typeof search.section === "string" ? search.section : "messages") as string,
+  }),
   component: Dashboard,
 });
 
@@ -77,9 +80,13 @@ function TabContent({ tab }: { tab: string }) {
 
 function Dashboard() {
   const navigate = useNavigate();
+  const { section: activeTab } = Route.useSearch();
   const { theme, toggle } = useTheme();
-  const [activeTab, setActiveTab] = useState("messages");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  function setActiveTab(tab: string) {
+    navigate({ to: "/admin/dashboard", search: { section: tab }, replace: true });
+  }
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
