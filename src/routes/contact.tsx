@@ -116,8 +116,9 @@ function Contact() {
               calcomUrl ? (
                 <CalEmbed url={calcomUrl} />
               ) : (
-                <div className="mt-6 rounded-sm border border-dashed border-foreground/15 py-16 text-center">
-                  <p className="font-dm-sans text-sm text-foreground/40">La prise de rendez-vous n'est pas encore configurée.</p>
+                <div className="mt-6 rounded-sm border border-primary/30 bg-primary/5 py-12 px-6 text-center">
+                  <p className="font-dm-sans text-sm font-semibold text-foreground/70 mb-1">Calendrier non configuré</p>
+                  <p className="font-dm-sans text-xs text-foreground/40">La prise de rendez-vous sera disponible prochainement.</p>
                 </div>
               )
             ) : (
