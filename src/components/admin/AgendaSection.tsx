@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, X, MapPin, ExternalLink, Clock, Copy, Check, AlertTriangle } from "lucide-react";
+import { Plus, Pencil, Trash2, X, MapPin, ExternalLink, Clock, AlertTriangle } from "lucide-react";
 
 type Event = {
   id: string;
@@ -38,10 +38,6 @@ const EMPTY: Omit<Event, "id"> = {
   type: "conference", lieu: null, lien: null,
 };
 
-const FIX_SQL = `ALTER TABLE public.evenements ADD COLUMN IF NOT EXISTS lieu TEXT;
-ALTER TABLE public.evenements ADD COLUMN IF NOT EXISTS lien TEXT;
-NOTIFY pgrst, 'reload schema';`;
-
 function isPast(date: string | null | undefined) {
   if (!date) return false;
   return new Date(date) < new Date(new Date().toDateString());
@@ -50,40 +46,27 @@ function isPast(date: string | null | undefined) {
 function fmtDay(date: string) { return new Date(date).getDate().toString().padStart(2, "0"); }
 function fmtMonth(date: string) { return new Date(date).toLocaleDateString("fr-FR", { month: "short" }).toUpperCase(); }
 
-function MigrationHelper({ onFixed }: { onFixed: () => void }) {
-  const [copied, setCopied] = useState(false);
 
-  function copy() {
-    navigator.clipboard.writeText(FIX_SQL);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }
+const LIEUX_FIXES = ["Dakar", "Saint-Louis", "En ligne"];
 
-  return (
-    <div className="rounded-sm border border-yellow-500/30 bg-yellow-500/5 p-5">
-      <div className="flex items-start gap-3">
-        <AlertTriangle className="h-5 w-5 text-yellow-400 shrink-0 mt-0.5" />
-        <div className="flex-1">
-          <p className="font-dm-sans text-sm font-semibold text-foreground mb-1">Colonnes manquantes dans la base de données</p>
-          <p className="font-dm-sans text-xs text-foreground/50 mb-4">
-            Les colonnes <strong>lieu</strong> et <strong>lien</strong> sont absentes ou le cache Supabase n'est pas rechargé.
-            Copiez et exécutez ce SQL dans <strong>Supabase → SQL Editor</strong> (les 3 lignes d'un coup), puis cliquez "Recharger".
-          </p>
-          <div className="relative">
-            <pre className="bg-background rounded-sm border border-foreground/10 px-4 py-3 font-mono text-xs text-foreground/70 overflow-x-auto">{FIX_SQL}</pre>
-            <button onClick={copy}
-              className="absolute top-2 right-2 flex items-center gap-1.5 rounded-sm bg-foreground/10 px-2.5 py-1 font-dm-sans text-[10px] uppercase tracking-wider text-foreground/60 hover:bg-foreground/20 transition-colors">
-              {copied ? <><Check className="h-3 w-3 text-green-400" /> Copié</> : <><Copy className="h-3 w-3" /> Copier</>}
-            </button>
-          </div>
-          <button onClick={onFixed}
-            className="mt-3 font-dm-sans text-xs text-primary hover:underline">
-            J'ai exécuté le SQL → Recharger
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+function parseLieu(lieu: string | null): { type: string; precision: string } {
+  if (!lieu) return { type: "", precision: "" };
+  if (lieu.startsWith("Étranger — ")) return { type: "etranger", precision: lieu.slice(11) };
+  if (lieu === "Étranger") return { type: "etranger", precision: "" };
+  if (LIEUX_FIXES.includes(lieu)) return { type: lieu, precision: "" };
+  return { type: "etranger", precision: lieu };
+}
+
+function composeLieu(type: string, precision: string): string | null {
+  if (!type) return null;
+  if (type === "etranger") return precision ? `Étranger — ${precision}` : "Étranger";
+  return type;
+}
+
+function dateOffset(days: number) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().split("T")[0];
 }
 
 export function AgendaSection() {
@@ -93,6 +76,8 @@ export function AgendaSection() {
   const [editing, setEditing] = useState<Event | null>(null);
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState<Omit<Event, "id">>(EMPTY);
+  const [lieuType, setLieuType] = useState("");
+  const [lieuPrecision, setLieuPrecision] = useState("");
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
 
@@ -117,8 +102,17 @@ export function AgendaSection() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  function openCreate() { setForm({ ...EMPTY, date: new Date().toISOString().split("T")[0] }); setCreating(true); setEditing(null); }
-  function openEdit(e: Event) { setForm({ titre: e.titre, description: e.description, date: e.date, heure_debut: e.heure_debut, heure_fin: e.heure_fin, type: e.type, lieu: e.lieu, lien: e.lien }); setEditing(e); setCreating(false); }
+  function openCreate() {
+    setForm({ ...EMPTY, date: new Date().toISOString().split("T")[0] });
+    setLieuType(""); setLieuPrecision("");
+    setCreating(true); setEditing(null);
+  }
+  function openEdit(e: Event) {
+    const { type: lt, precision: lp } = parseLieu(e.lieu);
+    setForm({ titre: e.titre, description: e.description, date: e.date, heure_debut: e.heure_debut, heure_fin: e.heure_fin, type: e.type, lieu: e.lieu, lien: e.lien });
+    setLieuType(lt); setLieuPrecision(lp);
+    setEditing(e); setCreating(false);
+  }
   function closeForm() { setEditing(null); setCreating(false); }
 
   async function save() {
@@ -131,7 +125,7 @@ export function AgendaSection() {
       heure_debut: form.heure_debut || null,
       heure_fin: form.heure_fin || null,
       type: form.type || "autre",
-      lieu: form.lieu || null,
+      lieu: composeLieu(lieuType, lieuPrecision),
       lien: form.lien || null,
     };
     if (editing) {
@@ -238,6 +232,17 @@ NOTIFY pgrst, 'reload schema';`}</pre>
               <label className="font-dm-sans text-[10px] uppercase tracking-wider text-foreground/40 mb-1 block">Date *</label>
               <input type="date" value={form.date} onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
                 className="w-full rounded-sm border border-foreground/15 bg-background px-3 py-2 font-dm-sans text-sm text-foreground focus:border-primary focus:outline-none" />
+              <div className="flex gap-1 mt-1.5">
+                {([["Aujourd'hui", 0], ["Demain", 1], ["+1 sem.", 7]] as [string, number][]).map(([label, days]) => {
+                  const val = dateOffset(days);
+                  return (
+                    <button key={label} type="button" onClick={() => setForm((f) => ({ ...f, date: val }))}
+                      className={`font-dm-sans text-[10px] px-2 py-0.5 rounded-sm border transition-colors ${form.date === val ? "border-primary text-primary" : "border-foreground/15 text-foreground/40 hover:border-foreground/30 hover:text-foreground/70"}`}>
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
             <div>
               <label className="font-dm-sans text-[10px] uppercase tracking-wider text-foreground/40 mb-1 block">Début</label>
@@ -255,9 +260,19 @@ NOTIFY pgrst, 'reload schema';`}</pre>
           <div className="grid grid-cols-2 gap-3 mb-3">
             <div>
               <label className="font-dm-sans text-[10px] uppercase tracking-wider text-foreground/40 mb-1 block">Lieu</label>
-              <input value={form.lieu ?? ""} onChange={(e) => setForm((f) => ({ ...f, lieu: e.target.value || null }))}
-                placeholder="Dakar, UGB, En ligne…"
-                className="w-full rounded-sm border border-foreground/15 bg-transparent px-3 py-2 font-dm-sans text-sm text-foreground placeholder:text-foreground/25 focus:border-primary focus:outline-none" />
+              <select value={lieuType} onChange={(e) => { setLieuType(e.target.value); if (e.target.value !== "etranger") setLieuPrecision(""); }}
+                className="w-full rounded-sm border border-foreground/15 bg-background px-3 py-2 font-dm-sans text-sm text-foreground focus:border-primary focus:outline-none">
+                <option value="">— Non précisé</option>
+                <option value="Dakar">Dakar</option>
+                <option value="Saint-Louis">Saint-Louis</option>
+                <option value="En ligne">En ligne</option>
+                <option value="etranger">Étranger (préciser)</option>
+              </select>
+              {lieuType === "etranger" && (
+                <input value={lieuPrecision} onChange={(e) => setLieuPrecision(e.target.value)}
+                  placeholder="Paris, Montréal, Bruxelles…" autoFocus
+                  className="mt-1.5 w-full rounded-sm border border-foreground/15 bg-transparent px-3 py-2 font-dm-sans text-sm text-foreground placeholder:text-foreground/25 focus:border-primary focus:outline-none" />
+              )}
             </div>
             <div>
               <label className="font-dm-sans text-[10px] uppercase tracking-wider text-foreground/40 mb-1 block">Lien (URL)</label>

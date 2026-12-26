@@ -35,7 +35,6 @@ function Home() {
     supabase.from("hero_images").select("id,url,alt").order("ordre", { ascending: true }).then(({ data }) => {
       if (data) setHeroImages(data as HeroImage[]);
     });
-    const today = new Date().toISOString().split("T")[0];
     supabase.from("evenements").select("*").order("created_at", { ascending: false }).limit(3).then(({ data }) => {
       if (data) setEvents(data as Event[]);
     });
