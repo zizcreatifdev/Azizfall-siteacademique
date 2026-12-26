@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ExternalLink } from "lucide-react";
 
 export const Route = createFileRoute("/a-propos")({
   head: () => ({
@@ -14,15 +15,28 @@ export const Route = createFileRoute("/a-propos")({
 });
 
 type Profil = { nom: string | null; titre: string | null; institution: string | null; bio: string | null; email: string | null; photo_url: string | null; cv_url: string | null };
+type Collab = { id: string; nom: string; role: string | null; institution: string | null; photo: string | null; lien: string | null };
+
+const ROLE_COLORS: Record<string, string> = {
+  "Co-chercheur": "text-blue-400",
+  "Doctorant": "text-green-400",
+  "Post-doctorant": "text-teal-400",
+  "Partenaire labo": "text-purple-400",
+  "Professeur invité": "text-orange-400",
+};
 
 function APropos() {
   const [profil, setProfil] = useState<Profil | null>(null);
   const [loading, setLoading] = useState(true);
+  const [collabs, setCollabs] = useState<Collab[]>([]);
 
   useEffect(() => {
     supabase.from("profil").select("*").single().then(({ data }) => {
       if (data) setProfil(data as Profil);
       setLoading(false);
+    });
+    supabase.from("collaborateurs").select("id,nom,role,institution,photo,lien").eq("is_public", true).order("ordre", { ascending: true }).then(({ data }) => {
+      if (data) setCollabs(data as Collab[]);
     });
   }, []);
 
@@ -64,6 +78,39 @@ function APropos() {
               {profil?.bio && (
                 <p className="mt-6 font-dm-serif text-lg leading-relaxed text-foreground/70 italic">{profil.bio}</p>
               )}
+            </div>
+          </div>
+        )}
+
+        {/* Collaborateurs */}
+        {collabs.length > 0 && (
+          <div className="mt-20 border-t border-foreground/10 pt-16">
+            <span className="font-dm-sans text-xs uppercase tracking-[0.2em] text-primary">Réseau</span>
+            <h2 className="mt-2 font-bebas text-3xl uppercase tracking-wider text-foreground mb-10">Collaborateurs</h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              {collabs.map((c) => (
+                <div key={c.id} className="group flex flex-col items-center text-center gap-3">
+                  {c.photo ? (
+                    <img src={c.photo} alt={c.nom}
+                      className="h-20 w-20 rounded-full object-cover border border-foreground/10 group-hover:border-primary/40 transition-colors" />
+                  ) : (
+                    <div className="h-20 w-20 rounded-full bg-foreground/5 border border-foreground/10 flex items-center justify-center group-hover:border-primary/40 transition-colors">
+                      <span className="font-bebas text-2xl text-foreground/25 leading-none">{c.nom[0]}</span>
+                    </div>
+                  )}
+                  <div>
+                    <p className="font-dm-sans text-sm font-semibold text-foreground leading-tight">{c.nom}</p>
+                    {c.role && <p className={`font-dm-sans text-[11px] mt-0.5 ${ROLE_COLORS[c.role] ?? "text-foreground/40"}`}>{c.role}</p>}
+                    {c.institution && <p className="font-dm-sans text-[10px] text-foreground/35 mt-0.5">{c.institution}</p>}
+                    {c.lien && (
+                      <a href={c.lien} target="_blank" rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 mt-1.5 font-dm-sans text-[10px] text-primary/60 hover:text-primary transition-colors">
+                        <ExternalLink className="h-2.5 w-2.5" /> Profil
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
