@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Clock, Banknote, ArrowRight } from "lucide-react";
+import { Clock, Banknote, ArrowRight, MapPin, Calendar } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -15,10 +15,17 @@ export const Route = createFileRoute("/")({
 
 type Poste = { id: string; titre: string; duree: string | null; remuneration: number | null; devise: string | null };
 type HeroImage = { id: string; url: string; alt: string | null };
+type Event = { id: string; titre: string; date: string; heure_debut: string | null; type: string | null; lieu: string | null };
+
+const TYPE_LABELS: Record<string, string> = {
+  conference: "Conférence", atelier: "Atelier", exposition: "Exposition",
+  cours: "Cours ouvert", soutenance: "Soutenance", autre: "Événement",
+};
 
 function Home() {
   const [postes, setPostes] = useState<Poste[]>([]);
   const [heroImages, setHeroImages] = useState<HeroImage[]>([]);
+  const [events, setEvents] = useState<Event[]>([]);
   const [currentHero, setCurrentHero] = useState(0);
 
   useEffect(() => {
@@ -27,6 +34,10 @@ function Home() {
     });
     supabase.from("hero_images").select("id,url,alt").order("ordre", { ascending: true }).then(({ data }) => {
       if (data) setHeroImages(data as HeroImage[]);
+    });
+    const today = new Date().toISOString().split("T")[0];
+    supabase.from("evenements").select("id,titre,date,heure_debut,type,lieu").gte("date", today).order("date", { ascending: true }).limit(3).then(({ data }) => {
+      if (data) setEvents(data as Event[]);
     });
   }, []);
 
@@ -66,6 +77,53 @@ function Home() {
           </div>
         </div>
       </section>
+
+      {/* Événements à venir */}
+      {events.length > 0 && (
+        <section className="border-t border-foreground/10 py-20 px-4">
+          <div className="mx-auto max-w-4xl">
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <span className="font-dm-sans text-xs uppercase tracking-[0.2em] text-primary">Agenda</span>
+                <h2 className="mt-1 font-bebas text-3xl uppercase tracking-wider text-foreground">Prochains événements</h2>
+              </div>
+              <Link to="/agenda" className="font-dm-sans text-xs text-primary hover:text-accent uppercase tracking-widest transition-colors">
+                Voir tout l'agenda →
+              </Link>
+            </div>
+            <div className="flex flex-col gap-3">
+              {events.map((e) => (
+                <div key={e.id} className="flex items-center gap-6 rounded-sm border border-foreground/10 px-6 py-4 hover:border-foreground/20 transition-colors">
+                  <div className="flex flex-col items-center w-10 shrink-0 text-center">
+                    <span className="font-dm-sans text-[10px] uppercase tracking-widest text-primary">
+                      {new Date(e.date).toLocaleDateString("fr-FR", { month: "short" })}
+                    </span>
+                    <span className="font-bebas text-3xl leading-none text-foreground">{new Date(e.date).getDate()}</span>
+                  </div>
+                  <div className="w-px h-10 bg-foreground/10 shrink-0" />
+                  <div className="flex-1">
+                    <p className="font-dm-serif text-base text-foreground">{e.titre}</p>
+                    <div className="flex gap-4 mt-0.5">
+                      {e.type && <span className="font-dm-sans text-xs text-foreground/40">{TYPE_LABELS[e.type] ?? e.type}</span>}
+                      {e.lieu && (
+                        <span className="inline-flex items-center gap-1 font-dm-sans text-xs text-foreground/40">
+                          <MapPin className="h-3 w-3" />{e.lieu}
+                        </span>
+                      )}
+                      {e.heure_debut && (
+                        <span className="inline-flex items-center gap-1 font-dm-sans text-xs text-foreground/40">
+                          <Clock className="h-3 w-3" />{e.heure_debut}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <Calendar className="h-4 w-4 text-foreground/20 shrink-0" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Recrutement section */}
       {postes.length > 0 && (

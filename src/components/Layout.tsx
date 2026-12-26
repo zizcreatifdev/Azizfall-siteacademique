@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { to: "/a-propos", label: "À propos" },
   { to: "/cours", label: "Cours" },
   { to: "/recherche", label: "Recherche" },
+  { to: "/agenda", label: "Événements" },
   { to: "/portfolio", label: "Portfolio" },
   { to: "/contact", label: "Contact" },
 ];

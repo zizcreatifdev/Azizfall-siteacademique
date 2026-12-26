@@ -18,6 +18,7 @@ const PortfolioSectionAdmin = lazy(() => import("@/components/admin/PortfolioSec
 const PostesSection = lazy(() => import("@/components/admin/PostesSection").then((m) => ({ default: m.PostesSection })));
 const CandidaturesSection = lazy(() => import("@/components/admin/CandidaturesSection").then((m) => ({ default: m.CandidaturesSection })));
 const AProposSection = lazy(() => import("@/components/admin/AProposSection").then((m) => ({ default: m.AProposSection })));
+const AgendaSection = lazy(() => import("@/components/admin/AgendaSection").then((m) => ({ default: m.AgendaSection })));
 
 export const Route = createFileRoute("/admin/_auth/dashboard")({
   component: Dashboard,
@@ -68,6 +69,7 @@ function TabContent({ tab }: { tab: string }) {
     case "portfolio": return <Suspense fallback={<SectionFallback />}><PortfolioSectionAdmin /></Suspense>;
     case "recrutement": return <Suspense fallback={<SectionFallback />}><PostesSection /></Suspense>;
     case "candidatures": return <Suspense fallback={<SectionFallback />}><CandidaturesSection /></Suspense>;
+    case "agenda": return <Suspense fallback={<SectionFallback />}><AgendaSection /></Suspense>;
     case "apropos": return <Suspense fallback={<SectionFallback />}><AProposSection /></Suspense>;
     default: return <Soon label={TABS.find((t) => t.id === tab)?.label ?? tab} />;
   }
