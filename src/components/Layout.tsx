@@ -21,8 +21,20 @@ function Navbar() {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 border-b border-foreground/10 bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-8 h-16">
-        <Link to="/" className="font-bebas text-2xl tracking-widest text-foreground hover:text-primary transition-colors">
-          AAF
+        <Link to="/" className="flex items-center">
+          <img
+            src="/Logo_AAF-01.svg"
+            alt="AAF"
+            className="h-8 dark:invert transition-opacity hover:opacity-70"
+            onError={(e) => {
+              const img = e.target as HTMLImageElement;
+              img.style.display = "none";
+              const span = document.createElement("span");
+              span.className = "font-bebas text-2xl tracking-widest text-foreground";
+              span.textContent = "AAF";
+              img.parentNode?.appendChild(span);
+            }}
+          />
         </Link>
 
         {/* Desktop nav */}
