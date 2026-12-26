@@ -59,10 +59,10 @@ export function AgendaSection() {
     setLoading(true);
     const { data, error } = await supabase
       .from("evenements")
-      .select("id,titre,description,date,heure_debut,heure_fin,type,lieu,lien")
+      .select("*")
       .order("date", { ascending: false });
-    if (error) toast.error("Erreur chargement");
-    else setEvents((data ?? []) as Event[]);
+    if (error) { toast.error(`Erreur: ${error.message}`); setLoading(false); return; }
+    setEvents((data ?? []) as Event[]);
     setLoading(false);
   }
 

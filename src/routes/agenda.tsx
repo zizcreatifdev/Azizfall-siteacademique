@@ -120,7 +120,7 @@ function Agenda() {
   useEffect(() => {
     supabase
       .from("evenements")
-      .select("id,titre,description,date,heure_debut,heure_fin,type,lieu,lien")
+      .select("*")
       .order("date", { ascending: false })
       .then(({ data }) => {
         if (data) setEvents(data as Event[]);
