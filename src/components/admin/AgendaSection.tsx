@@ -42,7 +42,8 @@ const FIX_SQL = `ALTER TABLE public.evenements ADD COLUMN IF NOT EXISTS lieu TEX
 ALTER TABLE public.evenements ADD COLUMN IF NOT EXISTS lien TEXT;
 NOTIFY pgrst, 'reload schema';`;
 
-function isPast(date: string) {
+function isPast(date: string | null | undefined) {
+  if (!date) return false;
   return new Date(date) < new Date(new Date().toDateString());
 }
 
@@ -101,7 +102,7 @@ export function AgendaSection() {
     const { data, error: err } = await supabase
       .from("evenements")
       .select("*")
-      .order("date", { ascending: false });
+      .order("created_at", { ascending: false });
     if (err) { setError(err.message); setLoading(false); return; }
     setEvents((data ?? []) as Event[]);
     setLoading(false);

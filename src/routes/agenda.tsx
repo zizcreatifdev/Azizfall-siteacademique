@@ -43,7 +43,8 @@ const TYPE_COLORS: Record<string, string> = {
   autre: "bg-foreground/10 text-foreground/50 border-foreground/10",
 };
 
-function isPast(date: string) {
+function isPast(date: string | null | undefined) {
+  if (!date) return false;
   return new Date(date) < new Date(new Date().toDateString());
 }
 
@@ -121,7 +122,7 @@ function Agenda() {
     supabase
       .from("evenements")
       .select("*")
-      .order("date", { ascending: false })
+      .order("created_at", { ascending: false })
       .then(({ data }) => {
         if (data) setEvents(data as Event[]);
         setLoading(false);
