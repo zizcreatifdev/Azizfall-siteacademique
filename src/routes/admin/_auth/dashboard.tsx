@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   LayoutDashboard, MessageSquare, Calendar, Image, BookOpen, FileText,
   Briefcase, BarChart3, Users, LogOut, Moon, Sun, Menu, X, Inbox,
-  FolderOpen, ClipboardList, UserCheck, Contact2
+  FolderOpen, UserCheck, Contact2
 } from "lucide-react";
 
 // Lazy load toutes les sections pour code splitting
@@ -38,7 +38,6 @@ const TABS = [
   { id: "recrutement", label: "Postes", icon: Users },
   { id: "candidatures", label: "Candidatures", icon: Inbox },
   { id: "collaborateurs", label: "Collaborateurs", icon: UserCheck },
-  { id: "contrats", label: "Contrats", icon: ClipboardList },
   { id: "factures", label: "Factures", icon: BarChart3 },
   { id: "rdv", label: "Rendez-vous", icon: Calendar },
   { id: "taches", label: "Tâches", icon: FolderOpen },
