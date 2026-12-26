@@ -8,20 +8,24 @@ export function RdvSection() {
   const [saved, setSaved] = useState("");
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [profilId, setProfilId] = useState<string | null>(null);
 
   useEffect(() => {
-    supabase.from("profil").select("calcom_url").single().then(({ data }) => {
-      if (data?.calcom_url) { setUrl(data.calcom_url); setSaved(data.calcom_url); }
+    supabase.from("profil").select("id, calcom_url").single().then(({ data }) => {
+      if (data) {
+        setProfilId(data.id);
+        if (data.calcom_url) { setUrl(data.calcom_url); setSaved(data.calcom_url); }
+      }
       setLoading(false);
     });
   }, []);
 
   async function save() {
+    if (!profilId) { toast.error("Profil introuvable"); return; }
     setSaving(true);
     const clean = url.trim().replace(/^https?:\/\/cal\.com\//, "").replace(/\/$/, "");
     const full = clean ? `https://cal.com/${clean}` : "";
-    // profil has a single row; update without filter (RLS restricts to authenticated user)
-    const { error } = await supabase.from("profil").update({ calcom_url: full || null });
+    const { error } = await supabase.from("profil").update({ calcom_url: full || null }).eq("id", profilId);
     if (error) toast.error("Erreur : " + error.message);
     else { toast.success("Lien Cal.com sauvegardé"); setSaved(full); setUrl(full); }
     setSaving(false);
