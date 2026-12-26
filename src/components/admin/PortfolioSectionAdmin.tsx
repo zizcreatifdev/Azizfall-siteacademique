@@ -22,7 +22,7 @@ export function PortfolioSectionAdmin() {
   const [filterCat, setFilterCat] = useState("tous");
 
   async function fetchAll() {
-    const { data } = await supabase.from("portfolio").select("*").order("ordre", { ascending: true });
+    const { data } = await supabase.from("portfolio_items").select("*").order("ordre", { ascending: true });
     if (data) setItems(data as Item[]);
     setLoading(false);
   }
@@ -31,10 +31,10 @@ export function PortfolioSectionAdmin() {
   async function save(e: React.FormEvent) {
     e.preventDefault(); setSaving(true);
     if (editId) {
-      const { error } = await supabase.from("portfolio").update(form).eq("id", editId);
+      const { error } = await supabase.from("portfolio_items").update(form).eq("id", editId);
       if (error) toast.error("Erreur"); else { toast.success("Mis à jour"); setModal(false); fetchAll(); }
     } else {
-      const { error } = await supabase.from("portfolio").insert({ ...form, ordre: items.length });
+      const { error } = await supabase.from("portfolio_items").insert({ ...form, ordre: items.length });
       if (error) toast.error("Erreur"); else { toast.success("Ajouté"); setModal(false); fetchAll(); }
     }
     setSaving(false);
@@ -42,7 +42,7 @@ export function PortfolioSectionAdmin() {
 
   async function del(id: string) {
     if (!window.confirm("Supprimer ?")) return;
-    await supabase.from("portfolio").delete().eq("id", id);
+    await supabase.from("portfolio_items").delete().eq("id", id);
     setItems((p) => p.filter((x) => x.id !== id));
     toast.success("Supprimé");
   }

@@ -23,7 +23,7 @@ function Portfolio() {
   const [selected, setSelected] = useState<Item | null>(null);
 
   useEffect(() => {
-    supabase.from("portfolio").select("*").order("ordre", { ascending: true }).then(({ data }) => {
+    supabase.from("portfolio_items").select("*").order("ordre", { ascending: true }).then(({ data }) => {
       if (data) setItems(data as Item[]);
       setLoading(false);
     });
