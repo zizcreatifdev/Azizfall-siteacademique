@@ -13,6 +13,7 @@ type Event = {
   type: string | null;
   lieu: string | null;
   lien: string | null;
+  is_public: boolean;
 };
 
 const TYPES = [
@@ -35,7 +36,7 @@ const TYPE_COLORS: Record<string, string> = {
 
 const EMPTY: Omit<Event, "id"> = {
   titre: "", description: null, date: "", heure_debut: null, heure_fin: null,
-  type: "conference", lieu: null, lien: null,
+  type: "conference", lieu: null, lien: null, is_public: true,
 };
 
 function isPast(date: string | null | undefined) {
@@ -109,7 +110,7 @@ export function AgendaSection() {
   }
   function openEdit(e: Event) {
     const { type: lt, precision: lp } = parseLieu(e.lieu);
-    setForm({ titre: e.titre, description: e.description, date: e.date, heure_debut: e.heure_debut, heure_fin: e.heure_fin, type: e.type, lieu: e.lieu, lien: e.lien });
+    setForm({ titre: e.titre, description: e.description, date: e.date, heure_debut: e.heure_debut, heure_fin: e.heure_fin, type: e.type, lieu: e.lieu, lien: e.lien, is_public: e.is_public ?? true });
     setLieuType(lt); setLieuPrecision(lp);
     setEditing(e); setCreating(false);
   }
@@ -127,6 +128,7 @@ export function AgendaSection() {
       type: form.type || "autre",
       lieu: composeLieu(lieuType, lieuPrecision),
       lien: form.lien || null,
+      is_public: form.is_public,
     };
     if (editing) {
       const { error: err } = await supabase.from("evenements").update(payload).eq("id", editing.id);
@@ -290,6 +292,18 @@ NOTIFY pgrst, 'reload schema';`}</pre>
               className="w-full rounded-sm border border-foreground/15 bg-transparent px-3 py-2 font-dm-sans text-sm text-foreground placeholder:text-foreground/25 focus:border-primary focus:outline-none resize-none" />
           </div>
 
+          {/* Visibilité publique */}
+          <div className="flex items-center gap-3 mb-4">
+            <button type="button"
+              onClick={() => setForm((f) => ({ ...f, is_public: !f.is_public }))}
+              className={`relative w-9 h-5 rounded-full transition-colors shrink-0 ${form.is_public ? "bg-primary" : "bg-foreground/20"}`}>
+              <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform ${form.is_public ? "translate-x-4" : "translate-x-0"}`} />
+            </button>
+            <span className="font-dm-sans text-xs text-foreground/60">
+              {form.is_public ? "Visible sur le site public" : "Privé — non visible publiquement"}
+            </span>
+          </div>
+
           <div className="flex gap-2">
             <button onClick={save} disabled={saving}
               className="rounded-sm bg-primary px-5 py-2 font-dm-sans text-xs font-semibold uppercase tracking-widest text-primary-foreground hover:bg-primary/80 transition-colors disabled:opacity-50">
@@ -336,6 +350,9 @@ NOTIFY pgrst, 'reload schema';`}</pre>
                   <span className={`inline-block rounded-sm px-1.5 py-0.5 font-dm-sans text-[9px] uppercase tracking-widest font-semibold ${TYPE_COLORS[e.type ?? "autre"] ?? TYPE_COLORS.autre}`}>
                     {TYPES.find((t) => t.value === e.type)?.label ?? e.type}
                   </span>
+                  {!e.is_public && (
+                    <span className="inline-block rounded-sm px-1.5 py-0.5 font-dm-sans text-[9px] uppercase tracking-widest font-semibold bg-foreground/10 text-foreground/40">Privé</span>
+                  )}
                 </div>
                 <p className="font-dm-serif text-sm text-foreground truncate">{e.titre}</p>
                 <div className="flex gap-3 mt-0.5 flex-wrap">

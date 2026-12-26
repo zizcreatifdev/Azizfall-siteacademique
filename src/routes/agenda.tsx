@@ -122,6 +122,7 @@ function Agenda() {
     supabase
       .from("evenements")
       .select("*")
+      .eq("is_public", true)
       .order("created_at", { ascending: false })
       .then(({ data }) => {
         if (data) setEvents(data as Event[]);

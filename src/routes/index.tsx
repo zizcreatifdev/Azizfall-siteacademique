@@ -35,7 +35,7 @@ function Home() {
     supabase.from("hero_images").select("id,url,alt").order("ordre", { ascending: true }).then(({ data }) => {
       if (data) setHeroImages(data as HeroImage[]);
     });
-    supabase.from("evenements").select("*").order("created_at", { ascending: false }).limit(3).then(({ data }) => {
+    supabase.from("evenements").select("*").eq("is_public", true).order("created_at", { ascending: false }).limit(3).then(({ data }) => {
       if (data) setEvents(data as Event[]);
     });
   }, []);
@@ -48,33 +48,52 @@ function Home() {
 
   return (
     <div className="min-h-screen bg-background pt-16">
-      {/* Hero */}
-      <section className="relative flex min-h-[90vh] flex-col items-center justify-center overflow-hidden px-4 text-center">
+      {/* Hero — éditorial plein écran */}
+      <section className="relative h-[calc(100vh-4rem)] overflow-hidden bg-black">
         {heroImages.length > 0 && (
           <img
             src={heroImages[currentHero].url}
             alt={heroImages[currentHero].alt ?? ""}
-            className="absolute inset-0 h-full w-full object-cover opacity-10"
+            className="absolute inset-0 h-full w-full object-cover transition-opacity duration-700"
             loading="eager"
           />
         )}
-        <div className="relative z-10 max-w-3xl">
-          <span className="font-dm-sans text-xs uppercase tracking-[0.3em] text-primary">Design graphique · Recherche</span>
-          <h1 className="mt-4 font-bebas text-[clamp(3rem,10vw,7rem)] uppercase leading-none tracking-wider text-foreground">
+        {/* Gradient éditorial : sombre en bas pour lisibilité, léger à droite */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-transparent" />
+
+        {/* Texte bas-gauche */}
+        <div className="absolute bottom-0 left-0 p-8 md:p-14 max-w-2xl">
+          <span className="font-dm-sans text-[10px] uppercase tracking-[0.35em] text-primary mb-5 block">
+            Design graphique · Recherche · Dakar
+          </span>
+          <h1 className="font-bebas text-[clamp(3.5rem,9vw,6.5rem)] uppercase leading-none tracking-wider text-white mb-5">
             Abdoul Aziz Fall
           </h1>
-          <p className="mt-6 font-dm-serif text-xl italic text-foreground/50 max-w-xl mx-auto">
-            Enseignant-chercheur en design graphique. Exploration des formes, des systèmes visuels et des cultures africaines contemporaines.
+          <p className="font-dm-serif text-lg md:text-xl italic text-white/65 mb-8 leading-relaxed">
+            Le design comme langage.<br />La recherche comme territoire.
           </p>
-          <div className="mt-10 flex flex-wrap justify-center gap-4">
-            <Link to="/recherche" className="inline-flex items-center gap-2 rounded-sm bg-primary px-6 py-3 font-dm-sans text-xs font-semibold uppercase tracking-widest text-primary-foreground transition-colors hover:bg-accent hover:text-accent-foreground">
+          <div className="flex flex-wrap gap-3">
+            <Link to="/recherche"
+              className="inline-flex items-center gap-2 rounded-sm bg-primary px-6 py-3 font-dm-sans text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-primary/85">
               Mes recherches <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-            <Link to="/contact" className="inline-flex items-center gap-2 rounded-sm border border-foreground/20 px-6 py-3 font-dm-sans text-xs font-semibold uppercase tracking-widest text-foreground/60 transition-colors hover:border-foreground/40 hover:text-foreground">
+            <Link to="/contact"
+              className="inline-flex items-center gap-2 rounded-sm border border-white/25 px-6 py-3 font-dm-sans text-xs font-semibold uppercase tracking-widest text-white/70 transition-colors hover:border-white/50 hover:text-white">
               Me contacter
             </Link>
           </div>
         </div>
+
+        {/* Indicateurs images multiples */}
+        {heroImages.length > 1 && (
+          <div className="absolute bottom-8 right-10 flex gap-2 items-center">
+            {heroImages.map((_, i) => (
+              <button key={i} onClick={() => setCurrentHero(i)}
+                className={`rounded-full transition-all duration-300 ${i === currentHero ? "bg-primary w-5 h-1.5" : "bg-white/30 w-1.5 h-1.5 hover:bg-white/60"}`} />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Événements à venir */}
