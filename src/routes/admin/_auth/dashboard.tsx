@@ -5,7 +5,7 @@ import { useTheme } from "@/components/ThemeProvider";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   LayoutDashboard, MessageSquare, Calendar, Image, BookOpen, FileText,
-  Briefcase, BarChart3, Users, LogOut, Moon, Sun, Menu, X, Inbox,
+  Briefcase, Users, LogOut, Moon, Sun, Menu, X, Inbox,
   FolderOpen, UserCheck, Contact2
 } from "lucide-react";
 
@@ -38,7 +38,6 @@ const TABS = [
   { id: "recrutement", label: "Postes", icon: Users },
   { id: "candidatures", label: "Candidatures", icon: Inbox },
   { id: "collaborateurs", label: "Collaborateurs", icon: UserCheck },
-  { id: "factures", label: "Factures", icon: BarChart3 },
   { id: "rdv", label: "Rendez-vous", icon: Calendar },
   { id: "taches", label: "Tâches", icon: FolderOpen },
   { id: "crm", label: "CRM", icon: Contact2 },
