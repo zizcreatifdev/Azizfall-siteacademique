@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Clock, Banknote, Loader2 } from "lucide-react";
@@ -16,15 +16,62 @@ export const Route = createFileRoute("/contact")({
 
 type Poste = { id: string; titre: string; duree: string | null; remuneration: number | null; devise: string | null };
 
+const SUBJECTS = ["Collaboration", "Recherche", "Cours", "Recrutement", "Rendez-vous", "Autre"];
+
+function CalEmbed({ url }: { url: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const initialized = useRef(false);
+
+  useEffect(() => {
+    if (initialized.current || !ref.current) return;
+    initialized.current = true;
+    const slug = url.replace(/^https?:\/\/cal\.com\//, "").replace(/\/$/, "");
+
+    // If script already loaded (e.g. from a previous mount), init directly
+    // @ts-expect-error
+    if (window.Cal) {
+      // @ts-expect-error
+      window.Cal("init", { origin: "https://cal.com" });
+      // @ts-expect-error
+      window.Cal("inline", { elementOrSelector: "#cal-embed-contact", calLink: slug });
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://app.cal.com/embed/embed.js";
+    script.async = true;
+    script.onload = () => {
+      // @ts-expect-error
+      if (window.Cal) {
+        // @ts-expect-error
+        window.Cal("init", { origin: "https://cal.com" });
+        // @ts-expect-error
+        window.Cal("inline", { elementOrSelector: "#cal-embed-contact", calLink: slug });
+      }
+    };
+    document.head.appendChild(script);
+  }, [url]);
+
+  return (
+    <div ref={ref} className="mt-6">
+      <div id="cal-embed-contact" style={{ width: "100%", height: "680px", overflow: "scroll" }} />
+    </div>
+  );
+}
+
 function Contact() {
   const [form, setForm] = useState({ nom: "", email: "", sujet: "Collaboration", message: "", hp: "" });
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [postes, setPostes] = useState<Poste[]>([]);
+  const [calcomUrl, setCalcomUrl] = useState<string | null>(null);
 
   useEffect(() => {
     supabase.from("postes").select("id,titre,duree,remuneration,devise").eq("statut", "ouvert").order("created_at", { ascending: false }).then(({ data }) => {
       if (data) setPostes(data as Poste[]);
+    });
+    supabase.from("profil").select("calcom_url").single().then(({ data }) => {
+      if (data?.calcom_url) setCalcomUrl(data.calcom_url);
     });
   }, []);
 
@@ -39,6 +86,7 @@ function Contact() {
   }
 
   const inputCls = "rounded-sm border border-foreground/10 bg-background px-3 py-2 font-dm-sans text-sm text-foreground placeholder:text-foreground/25 outline-none focus:border-primary transition-colors w-full";
+  const isRdv = form.sujet === "Rendez-vous";
 
   return (
     <div className="min-h-screen bg-background pt-24">
@@ -54,23 +102,39 @@ function Contact() {
             <p className="mt-2 font-dm-sans text-sm text-foreground/50">Je vous répondrai dans les meilleurs délais.</p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-10 flex flex-col gap-4 max-w-xl">
+          <div className="mt-10 max-w-xl">
+            {/* Honeypot */}
             <input type="text" name="hp" value={form.hp} onChange={(e) => setForm({ ...form, hp: e.target.value })} className="hidden" tabIndex={-1} autoComplete="off" />
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <input className={inputCls} placeholder="Nom complet *" required value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} />
-              <input type="email" className={inputCls} placeholder="Adresse e-mail *" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-            </div>
+
+            {/* Subject selector — always visible */}
             <select className={inputCls} value={form.sujet} onChange={(e) => setForm({ ...form, sujet: e.target.value })}>
-              {["Collaboration", "Recherche", "Cours", "Recrutement", "Autre"].map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
+              {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
-            <textarea className={inputCls} rows={5} placeholder="Votre message *" required value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
-            <button type="submit" disabled={sending} className="inline-flex items-center justify-center gap-2 rounded-sm bg-primary px-6 py-3 font-dm-sans text-xs font-semibold uppercase tracking-widest text-primary-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-50">
-              {sending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              Envoyer le message
-            </button>
-          </form>
+
+            {/* Cal.com embed when Rendez-vous is selected */}
+            {isRdv ? (
+              calcomUrl ? (
+                <CalEmbed url={calcomUrl} />
+              ) : (
+                <div className="mt-6 rounded-sm border border-dashed border-foreground/15 py-16 text-center">
+                  <p className="font-dm-sans text-sm text-foreground/40">La prise de rendez-vous n'est pas encore configurée.</p>
+                </div>
+              )
+            ) : (
+              /* Regular contact form */
+              <form onSubmit={handleSubmit} className="flex flex-col gap-4 mt-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <input className={inputCls} placeholder="Nom complet *" required value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} />
+                  <input type="email" className={inputCls} placeholder="Adresse e-mail *" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                </div>
+                <textarea className={inputCls} rows={5} placeholder="Votre message *" required value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
+                <button type="submit" disabled={sending} className="inline-flex items-center justify-center gap-2 rounded-sm bg-primary px-6 py-3 font-dm-sans text-xs font-semibold uppercase tracking-widest text-primary-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-50">
+                  {sending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  Envoyer le message
+                </button>
+              </form>
+            )}
+          </div>
         )}
 
         {/* Recrutement section */}

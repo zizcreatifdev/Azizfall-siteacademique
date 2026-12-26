@@ -10,7 +10,6 @@ const NAV_LINKS = [
   { to: "/recherche", label: "Recherche" },
   { to: "/agenda", label: "Événements" },
   { to: "/portfolio", label: "Portfolio" },
-  { to: "/rendez-vous", label: "RDV" },
   { to: "/contact", label: "Contact" },
 ];
 
