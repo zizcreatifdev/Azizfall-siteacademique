@@ -14,7 +14,7 @@ export const Route = createFileRoute("/")({
 });
 
 type Poste = { id: string; titre: string; duree: string | null; remuneration: number | null; devise: string | null };
-type HeroImage = { id: string; url: string; alt: string | null };
+type HeroImage = { id: string; url: string; alt: string | null; focal_point: string | null };
 type Event = { id: string; titre: string; date: string; heure_debut: string | null; type: string | null; lieu: string | null };
 
 const TYPE_LABELS: Record<string, string> = {
@@ -48,91 +48,56 @@ function Home() {
 
   return (
     <div className="min-h-screen bg-background pt-16">
-      {/* Hero — plein écran photographique */}
+      {/* Hero */}
       <section className="relative h-[calc(100vh-4rem)] overflow-hidden bg-black">
 
-        {/* Images avec crossfade */}
+        {/* Images crossfade avec focal point */}
         {heroImages.map((img, i) => (
           <img key={img.id} src={img.url} alt={img.alt ?? ""}
             className="absolute inset-0 h-full w-full object-cover transition-opacity duration-1000"
-            style={{ opacity: i === currentHero ? 1 : 0 }}
+            style={{ opacity: i === currentHero ? 1 : 0, objectPosition: img.focal_point ?? "center center" }}
             loading={i === 0 ? "eager" : "lazy"}
           />
         ))}
 
-        {/* Gradient : image visible au centre/haut, sombre en bas */}
-        <div className="absolute inset-0" style={{background: 'linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 35%, rgba(0,0,0,0.05) 65%, rgba(0,0,0,0.3) 100%)'}} />
-        <div className="absolute inset-0" style={{background: 'linear-gradient(to right, rgba(0,0,0,0.6) 0%, transparent 50%)'}} />
+        {/* Gradient */}
+        <div className="absolute inset-0" style={{background: 'linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.45) 40%, rgba(0,0,0,0.08) 70%)'}} />
+        <div className="absolute inset-0" style={{background: 'linear-gradient(to right, rgba(0,0,0,0.55) 0%, transparent 55%)'}} />
 
-        {/* Coin supérieur droit — métadonnées */}
-        <div className="absolute top-6 right-8 text-right hidden md:block">
-          <p className="font-dm-sans text-[9px] uppercase tracking-[0.35em] text-white/35">Dakar, Sénégal</p>
-          <p className="font-dm-sans text-[9px] uppercase tracking-[0.35em] text-white/20 mt-0.5">Enseignant · Chercheur · Designer</p>
-        </div>
-
-        {/* Numéro de slide — top left */}
-        {heroImages.length > 1 && (
-          <div className="absolute top-6 left-8 md:left-14">
-            <span className="font-bebas text-5xl text-white/10 leading-none select-none">{String(currentHero + 1).padStart(2, "0")}</span>
-          </div>
-        )}
-
-        {/* Contenu principal */}
-        <div className="absolute bottom-14 left-0 right-0 px-8 md:px-14"
-          style={{animation: 'hero-fade-in 0.8s ease both'}}>
-          <div className="flex items-end gap-5">
-            {/* Barre accent rouge */}
-            <div className="w-0.5 h-24 shrink-0 self-end mb-1" style={{background: 'var(--aaf-red)'}} />
-            <div>
-              <span className="font-dm-sans text-[10px] uppercase tracking-[0.4em] text-white/40 block mb-2">
-                Design graphique · Recherche
-              </span>
-              <h1 className="font-bebas uppercase leading-[0.9] tracking-wide text-white"
-                style={{fontSize: 'clamp(3.8rem, 10.5vw, 7.5rem)'}}>
-                Abdoul<br />Aziz Fall
-              </h1>
-              <p className="font-dm-serif italic text-white/50 mt-4 leading-relaxed"
-                style={{fontSize: 'clamp(1rem, 1.5vw, 1.2rem)', maxWidth: '28rem'}}>
-                Le design comme langage.<br />La recherche comme territoire.
-              </p>
-              <div className="flex flex-wrap gap-3 mt-7">
-                <Link to="/recherche"
-                  className="inline-flex items-center gap-2 rounded-sm px-6 py-2.5 font-dm-sans text-xs font-semibold uppercase tracking-widest text-white transition-colors"
-                  style={{background: 'var(--aaf-red)'}}>
-                  Mes recherches <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-                <Link to="/contact"
-                  className="inline-flex items-center gap-2 rounded-sm border border-white/20 px-6 py-2.5 font-dm-sans text-xs font-semibold uppercase tracking-widest text-white/60 transition-colors hover:border-white/40 hover:text-white">
-                  Me contacter
-                </Link>
-              </div>
-            </div>
+        {/* Contenu — bas gauche */}
+        <div className="absolute bottom-12 left-0 right-0 px-8 md:px-14">
+          <span className="font-dm-sans text-[10px] uppercase tracking-[0.4em] text-white/40 block mb-3">
+            Design graphique · Recherche
+          </span>
+          <h1 className="font-bebas uppercase leading-[0.9] tracking-wide text-white"
+            style={{fontSize: 'clamp(4rem, 11vw, 7.5rem)'}}>
+            Abdoul Aziz Fall
+          </h1>
+          <p className="font-dm-serif italic text-white/55 mt-4 leading-relaxed"
+            style={{fontSize: 'clamp(1rem, 1.4vw, 1.15rem)', maxWidth: '30rem'}}>
+            Le design comme langage.<br />La recherche comme territoire.
+          </p>
+          <div className="flex flex-wrap gap-3 mt-7">
+            <Link to="/recherche"
+              className="inline-flex items-center gap-2 rounded-sm bg-primary px-6 py-2.5 font-dm-sans text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-primary/85">
+              Mes recherches <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <Link to="/contact"
+              className="inline-flex items-center gap-2 rounded-sm border border-white/20 px-6 py-2.5 font-dm-sans text-xs font-semibold uppercase tracking-widest text-white/60 transition-colors hover:border-white/40 hover:text-white">
+              Me contacter
+            </Link>
           </div>
         </div>
 
         {/* Dots navigation */}
         {heroImages.length > 1 && (
-          <div className="absolute bottom-14 right-10 flex flex-col gap-2">
+          <div className="absolute bottom-12 right-10 flex flex-col gap-2">
             {heroImages.map((_, i) => (
               <button key={i} onClick={() => setCurrentHero(i)}
                 className={`rounded-full transition-all duration-300 ${i === currentHero ? "h-5 w-1.5 bg-primary" : "h-1.5 w-1.5 bg-white/25 hover:bg-white/50"}`} />
             ))}
           </div>
         )}
-
-        {/* Ticker défilement disciplines */}
-        <div className="absolute bottom-0 left-0 right-0 overflow-hidden border-t border-white/8 py-2.5"
-          style={{background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(8px)'}}>
-          <div className="flex whitespace-nowrap" style={{animation: 'ticker 25s linear infinite'}}>
-            {[...Array(2)].flatMap(() =>
-              ["DESIGN GRAPHIQUE", "RECHERCHE", "CULTURES AFRICAINES", "SYSTÈMES VISUELS", "TYPOGRAPHIE", "IDENTITÉ VISUELLE", "PÉDAGOGIE"].map((item, i) => (
-                <span key={`${item}-${i}`} className="font-dm-sans text-[9px] uppercase tracking-[0.3em] text-white/25 px-8 shrink-0">
-                  {item} <span style={{color: 'var(--aaf-red)'}}>·</span>
-                </span>
-              ))
-            )}
-          </div>
-        </div>
       </section>
 
       {/* Événements à venir */}
