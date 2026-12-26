@@ -98,22 +98,12 @@ export function AgendaSection() {
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    // Essai 1 : colonnes de base seulement (toujours présentes)
     const { data, error: err } = await supabase
       .from("evenements")
-      .select("id,titre,description,date,heure_debut,heure_fin,type")
+      .select("*")
       .order("date", { ascending: false });
     if (err) { setError(err.message); setLoading(false); return; }
-    // Essai 2 : enrichir avec lieu/lien si elles existent (silencieux si absent)
-    const { data: full } = await supabase
-      .from("evenements")
-      .select("id,lieu,lien")
-      .order("date", { ascending: false });
-    const enriched = (data ?? []).map((e) => {
-      const extra = full?.find((f) => f.id === e.id);
-      return { ...e, lieu: extra?.lieu ?? null, lien: extra?.lien ?? null };
-    });
-    setEvents(enriched as Event[]);
+    setEvents((data ?? []) as Event[]);
     setLoading(false);
   }, []);
 
@@ -162,21 +152,22 @@ export function AgendaSection() {
     else { toast.success("Supprimé"); load(); }
   }
 
-  const isMissingColumns = error?.includes("column") || error?.includes("lieu") || error?.includes("lien");
   const upcoming = events.filter((e) => !isPast(e.date));
   const past = events.filter((e) => isPast(e.date));
   const displayed = tab === "upcoming" ? upcoming : past;
 
   if (error) {
-    if (isMissingColumns) return <MigrationHelper onFixed={load} />;
     return (
-      <div className="rounded-sm border border-red-500/20 bg-red-500/5 p-5 flex items-start gap-3">
-        <AlertTriangle className="h-5 w-5 text-red-400 shrink-0 mt-0.5" />
-        <div>
-          <p className="font-dm-sans text-sm font-semibold text-foreground mb-1">Erreur de chargement</p>
-          <p className="font-mono text-xs text-foreground/50">{error}</p>
-          <button onClick={load} className="mt-3 font-dm-sans text-xs text-primary hover:underline">Réessayer</button>
+      <div className="flex flex-col gap-4">
+        <div className="rounded-sm border border-red-500/20 bg-red-500/5 p-5 flex items-start gap-3">
+          <AlertTriangle className="h-5 w-5 text-red-400 shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <p className="font-dm-sans text-sm font-semibold text-foreground mb-1">Erreur Supabase</p>
+            <p className="font-mono text-xs text-foreground/60 break-all">{error}</p>
+            <button onClick={load} className="mt-3 font-dm-sans text-xs text-primary hover:underline">Réessayer</button>
+          </div>
         </div>
+        <MigrationHelper onFixed={load} />
       </div>
     );
   }
