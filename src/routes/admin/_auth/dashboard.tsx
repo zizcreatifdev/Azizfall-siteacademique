@@ -44,7 +44,6 @@ const TABS = [
   { id: "rdv", label: "Rendez-vous", icon: Calendar },
   { id: "taches", label: "Tâches", icon: FolderOpen },
   { id: "crm", label: "CRM", icon: Contact2 },
-  { id: "acces", label: "Demandes accès", icon: UserCheck },
   { id: "apropos", label: "À propos", icon: LayoutDashboard },
 ];
 
