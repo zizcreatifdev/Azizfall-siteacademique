@@ -4,6 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { HeroSection } from "./HeroSection";
 import { RdvSection } from "./RdvSection";
+import { AboutPhotosSection } from "./AboutPhotosSection";
 
 const RichTextEditor = lazy(() => import("./RichTextEditor"));
 
@@ -20,7 +21,7 @@ type Profil = {
 
 const inputCls = "rounded-sm border border-foreground/10 bg-background px-3 py-2 font-dm-sans text-sm text-foreground placeholder:text-foreground/25 outline-none focus:border-primary transition-colors w-full";
 
-type SubTab = "profil" | "reseaux" | "rdv" | "hero";
+type SubTab = "profil" | "reseaux" | "rdv" | "hero" | "galerie";
 
 export function AProposSection() {
   const [subTab, setSubTab] = useState<SubTab>("profil");
@@ -83,6 +84,7 @@ export function AProposSection() {
     { id: "reseaux",  label: "Réseaux académiques" },
     { id: "rdv",      label: "Rendez-vous" },
     { id: "hero",     label: "Hero Images" },
+    { id: "galerie",  label: "Galerie À propos" },
   ];
 
   if (loading) return (
@@ -188,6 +190,8 @@ export function AProposSection() {
       {subTab === "rdv" && <RdvSection />}
 
       {subTab === "hero" && <HeroSection />}
+
+      {subTab === "galerie" && <AboutPhotosSection />}
     </div>
   );
 }
