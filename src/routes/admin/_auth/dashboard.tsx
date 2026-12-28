@@ -142,7 +142,7 @@ function Dashboard() {
     <div className="flex h-screen bg-background overflow-hidden">
       <aside className={`fixed inset-y-0 left-0 z-40 w-56 border-r border-foreground/10 bg-background flex flex-col transition-transform duration-200 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 lg:static lg:flex`}>
         <div className="flex items-center justify-between px-4 h-14 border-b border-foreground/10 shrink-0">
-          <span className="font-bebas text-xl tracking-widest text-foreground">AAF Admin</span>
+          <img src="/Logo_AAF-01.svg" alt="AAF" className="h-7 w-auto" style={{ filter: "brightness(0) invert(1)" }} />
           <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-foreground/40 hover:text-foreground">
             <X className="h-4 w-4" />
           </button>
