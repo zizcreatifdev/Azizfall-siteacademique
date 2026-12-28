@@ -5,7 +5,7 @@ import { useTheme } from "@/components/ThemeProvider";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   LayoutDashboard, MessageSquare, Calendar, BookOpen, FileText,
-  Briefcase, Users, LogOut, Moon, Sun, Menu, X, Inbox,
+  Users, LogOut, Moon, Sun, Menu, X, Inbox,
   FolderOpen, Contact2, UserCheck
 } from "lucide-react";
 
@@ -13,7 +13,6 @@ const HomeSection           = lazy(() => import("@/components/admin/HomeSection"
 const MessagesSection       = lazy(() => import("@/components/admin/MessagesSection").then((m) => ({ default: m.MessagesSection })));
 const CoursSection          = lazy(() => import("@/components/admin/CoursSection").then((m) => ({ default: m.CoursSection })));
 const RechercheSectionAdmin = lazy(() => import("@/components/admin/RechercheSectionAdmin").then((m) => ({ default: m.RechercheSectionAdmin })));
-const PortfolioSectionAdmin = lazy(() => import("@/components/admin/PortfolioSectionAdmin").then((m) => ({ default: m.PortfolioSectionAdmin })));
 const PostesSection         = lazy(() => import("@/components/admin/PostesSection").then((m) => ({ default: m.PostesSection })));
 const CandidaturesSection   = lazy(() => import("@/components/admin/CandidaturesSection").then((m) => ({ default: m.CandidaturesSection })));
 const AProposSection        = lazy(() => import("@/components/admin/AProposSection").then((m) => ({ default: m.AProposSection })));
@@ -43,7 +42,6 @@ const TAB_GROUPS: TabGroup[] = [
     items: [
       { id: "cours",          label: "Cours",         icon: BookOpen },
       { id: "recherche",      label: "Publications",   icon: FileText },
-      { id: "portfolio",      label: "Portfolio",      icon: Briefcase },
       { id: "agenda",         label: "Agenda",         icon: Calendar },
       { id: "collaborateurs", label: "Collaborateurs", icon: UserCheck },
     ],
@@ -96,7 +94,6 @@ function TabContent({ tab }: { tab: string }) {
     case "messages":       return <Suspense fallback={<SectionFallback />}><MessagesSection /></Suspense>;
     case "cours":          return <Suspense fallback={<SectionFallback />}><CoursSection /></Suspense>;
     case "recherche":      return <Suspense fallback={<SectionFallback />}><RechercheSectionAdmin /></Suspense>;
-    case "portfolio":      return <Suspense fallback={<SectionFallback />}><PortfolioSectionAdmin /></Suspense>;
     case "recrutement":    return <Suspense fallback={<SectionFallback />}><PostesSection /></Suspense>;
     case "candidatures":   return <Suspense fallback={<SectionFallback />}><CandidaturesSection /></Suspense>;
     case "agenda":         return <Suspense fallback={<SectionFallback />}><AgendaSection /></Suspense>;
