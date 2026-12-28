@@ -15,6 +15,7 @@ export const Route = createFileRoute("/")({
 
 type Poste = { id: string; titre: string; duree: string | null; remuneration: number | null; devise: string | null };
 type HeroImage = { id: string; url: string; alt: string | null; focal_point: string | null };
+type HeroSlide = { id: string; url: string; alt: string | null; focal_point: string | null; label?: string };
 type Event = { id: string; titre: string; date: string; heure_debut: string | null; type: string | null; lieu: string | null };
 type Consultance = { id: string; titre: string; description: string | null; photo_url: string | null };
 
@@ -48,7 +49,7 @@ const SERVICES = [
 
 function Home() {
   const [postes, setPostes] = useState<Poste[]>([]);
-  const [heroImages, setHeroImages] = useState<HeroImage[]>([]);
+  const [heroSlides, setHeroSlides] = useState<HeroSlide[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
   const [consultances, setConsultances] = useState<Consultance[]>([]);
   const [currentHero, setCurrentHero] = useState(0);
@@ -57,29 +58,37 @@ function Home() {
     supabase.from("postes").select("id,titre,duree,remuneration,devise").eq("statut", "ouvert").order("created_at", { ascending: false }).then(({ data }) => {
       if (data) setPostes(data as Poste[]);
     });
-    supabase.from("hero_images").select("id,url,alt,focal_point").order("ordre", { ascending: true }).then(({ data }) => {
-      if (data) setHeroImages(data as HeroImage[]);
-    });
     supabase.from("evenements").select("*").eq("is_public", true).order("date", { ascending: true }).limit(3).then(({ data }) => {
       if (data) setEvents(data as Event[]);
     });
-    supabase.from("consultances").select("id,titre,description,photo_url").eq("visible", true).order("ordre", { ascending: true }).limit(3).then(({ data }) => {
-      if (data) setConsultances(data as Consultance[]);
+
+    Promise.all([
+      supabase.from("hero_images").select("id,url,alt,focal_point").order("ordre", { ascending: true }),
+      supabase.from("consultances").select("id,titre,description,photo_url").eq("visible", true).order("ordre", { ascending: true }),
+    ]).then(([hi, co]) => {
+      const slides: HeroSlide[] = [
+        ...((hi.data ?? []) as HeroImage[]).map((img) => ({ ...img, url: img.url })),
+        ...((co.data ?? []) as Consultance[])
+          .filter((c) => c.photo_url)
+          .map((c) => ({ id: c.id, url: c.photo_url!, alt: c.titre, focal_point: "center center", label: "Communication stratégique" })),
+      ];
+      setHeroSlides(slides);
+      if (co.data) setConsultances(co.data as Consultance[]);
     });
   }, []);
 
   useEffect(() => {
-    if (heroImages.length <= 1) return;
-    const t = setInterval(() => setCurrentHero((i) => (i + 1) % heroImages.length), 4000);
+    if (heroSlides.length <= 1) return;
+    const t = setInterval(() => setCurrentHero((i) => (i + 1) % heroSlides.length), 4000);
     return () => clearInterval(t);
-  }, [heroImages.length]);
+  }, [heroSlides.length]);
 
   return (
     <div className="min-h-screen bg-background pt-16">
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <section className="relative h-[calc(100vh-4rem)] overflow-hidden bg-black">
-        {heroImages.map((img, i) => (
+        {heroSlides.map((img, i) => (
           <img key={img.id} src={img.url} alt={img.alt ?? ""}
             className="absolute inset-0 h-full w-full object-cover transition-opacity duration-1000"
             style={{ opacity: i === currentHero ? 1 : 0, objectPosition: img.focal_point ?? "center center" }}
@@ -90,7 +99,7 @@ function Home() {
 
         <div className="absolute bottom-12 left-0 right-0 px-8 md:px-14">
           <span className="font-dm-sans text-[10px] uppercase tracking-[0.4em] text-white/40 block mb-3">
-            Design · Recherche · Communication stratégique
+            {heroSlides[currentHero]?.label ?? "Design · Recherche · Communication stratégique"}
           </span>
           <h1 className="font-bebas uppercase leading-[0.9] tracking-wide text-white"
             style={{ fontSize: "clamp(4rem, 11vw, 7.5rem)" }}>
@@ -112,9 +121,9 @@ function Home() {
           </div>
         </div>
 
-        {heroImages.length > 1 && (
+        {heroSlides.length > 1 && (
           <div className="absolute bottom-12 right-10 flex flex-col gap-2">
-            {heroImages.map((_, i) => (
+            {heroSlides.map((_, i) => (
               <button key={i} onClick={() => setCurrentHero(i)}
                 className={`rounded-full transition-all duration-300 ${i === currentHero ? "h-5 w-1.5 bg-primary" : "h-1.5 w-1.5 bg-white/25 hover:bg-white/50"}`} />
             ))}
