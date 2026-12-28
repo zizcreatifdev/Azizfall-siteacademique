@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
 
 export const Route = createFileRoute("/a-propos")({
   head: () => ({
@@ -133,6 +133,85 @@ function SectionLabel({ tag, title }: { tag: string; title: string }) {
       <p className="font-dm-sans text-[0.6rem] uppercase tracking-[0.4em] text-primary mb-1">{tag}</p>
       <h2 className="font-bebas text-[clamp(2rem,4vw,3rem)] uppercase tracking-wide text-foreground mb-10">{title}</h2>
     </>
+  );
+}
+
+function MerciCarousel({ merci }: { merci: MerciConfig }) {
+  const slides = [
+    merci.image1_url ? { url: merci.image1_url, label: merci.image1_label } : null,
+    merci.image2_url ? { url: merci.image2_url, label: merci.image2_label } : null,
+  ].filter(Boolean) as { url: string; label: string | null }[];
+
+  const [idx, setIdx] = useState(0);
+  const prev = () => setIdx((i) => (i - 1 + slides.length) % slides.length);
+  const next = () => setIdx((i) => (i + 1) % slides.length);
+
+  return (
+    <section className="border-b border-foreground/10 py-20 px-6">
+      <div className="max-w-3xl mx-auto">
+        {slides.length > 0 && (
+          <div className="relative">
+            <div className="overflow-hidden border border-foreground/10">
+              <div
+                className="flex transition-transform duration-500 ease-in-out"
+                style={{ transform: `translateX(-${idx * 100}%)` }}
+              >
+                {slides.map((s, i) => (
+                  <div key={i} className="min-w-full flex flex-col items-center">
+                    <img
+                      src={s.url}
+                      alt={s.label ?? ""}
+                      className="w-full max-h-[70vh] object-contain bg-foreground/[0.02]"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {slides.length > 1 && (
+              <>
+                <button
+                  onClick={prev}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 p-2 bg-background/80 border border-foreground/10 text-foreground/40 hover:text-primary hover:border-primary transition-colors"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={next}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-background/80 border border-foreground/10 text-foreground/40 hover:text-primary hover:border-primary transition-colors"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </>
+            )}
+
+            <div className="mt-4 flex flex-col items-center gap-3">
+              {slides[idx]?.label && (
+                <p className="font-dm-sans text-[0.65rem] text-foreground/35">{slides[idx].label}</p>
+              )}
+              {slides.length > 1 && (
+                <div className="flex gap-2">
+                  {slides.map((_, i) => (
+                    <button
+                      key={i}
+                      onClick={() => setIdx(i)}
+                      className={`w-1.5 h-1.5 rounded-full transition-colors ${i === idx ? "bg-primary" : "bg-foreground/20"}`}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {merci.remerciements && (
+          <div
+            className="mt-10 font-dm-serif italic text-foreground/55 text-sm leading-relaxed max-w-xl mx-auto text-center [&_p]:mb-2 [&_p:last-child]:mb-0 [&_strong]:text-foreground/80 [&_strong]:not-italic"
+            dangerouslySetInnerHTML={{ __html: merci.remerciements }}
+          />
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -336,34 +415,9 @@ function APropos() {
         </div>
       </section>
 
-      {/* ── MERCI & PAGE DE GARDE (si renseigné depuis le dashboard) ── */}
+      {/* ── MERCI & PAGE DE GARDE ── */}
       {!loading && (merci?.image1_url || merci?.image2_url || merci?.remerciements) && (
-        <section className="border-b border-foreground/10 py-20 px-6">
-          <div className="max-w-5xl mx-auto">
-            {(merci?.image1_url || merci?.image2_url) && (
-              <div className={`grid gap-8 mb-14 ${merci?.image1_url && merci?.image2_url ? "grid-cols-1 md:grid-cols-2" : "max-w-sm"}`}>
-                {merci?.image1_url && (
-                  <div className="flex flex-col items-center gap-2">
-                    <img src={merci.image1_url} alt={merci.image1_label ?? ""} className="w-full object-contain border border-foreground/10" />
-                    {merci.image1_label && <p className="font-dm-sans text-[0.65rem] text-foreground/35">{merci.image1_label}</p>}
-                  </div>
-                )}
-                {merci?.image2_url && (
-                  <div className="flex flex-col items-center gap-2">
-                    <img src={merci.image2_url} alt={merci.image2_label ?? ""} className="w-full object-contain border border-foreground/10" />
-                    {merci.image2_label && <p className="font-dm-sans text-[0.65rem] text-foreground/35">{merci.image2_label}</p>}
-                  </div>
-                )}
-              </div>
-            )}
-            {merci?.remerciements && (
-              <div
-                className="font-dm-serif italic text-foreground/55 text-sm leading-relaxed max-w-xl [&_p]:mb-2 [&_p:last-child]:mb-0 [&_strong]:text-foreground/80 [&_strong]:not-italic"
-                dangerouslySetInnerHTML={{ __html: merci.remerciements }}
-              />
-            )}
-          </div>
-        </section>
+        <MerciCarousel merci={merci!} />
       )}
 
       {/* ── GALERIE (si photos ajoutées depuis le dashboard) ── */}
