@@ -84,7 +84,11 @@ export function MerciSection() {
     const file = e.target.files?.[0];
     if (!file) return;
     slot === 1 ? setUploading1(true) : setUploading2(true);
-    const path = `merci/${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
+    const safeName = file.name
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9._-]/g, "-")
+      .replace(/-+/g, "-");
+    const path = `merci/${Date.now()}-${safeName}`;
     const { error: upErr } = await supabase.storage.from("images").upload(path, file, { upsert: false });
     if (upErr) {
       toast.error("Erreur upload : " + upErr.message);

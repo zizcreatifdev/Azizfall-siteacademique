@@ -177,7 +177,11 @@ function ModulesTab({ onSqlError }: { onSqlError: () => void }) {
     const ext = file.name.split(".").pop()?.toLowerCase();
     if (!ext || !["pdf", "zip"].includes(ext)) { toast.error("Format non supporté (PDF ou ZIP uniquement)"); setUploadingFor(null); return; }
     if (file.size > 50 * 1024 * 1024) { toast.error("Fichier trop volumineux (max 50 Mo)"); setUploadingFor(null); return; }
-    const path = `${coursId}/${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
+    const safeName = file.name
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9._-]/g, "-")
+      .replace(/-+/g, "-");
+    const path = `${coursId}/${Date.now()}-${safeName}`;
     const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, file);
     if (upErr) { toast.error("Erreur upload : " + upErr.message); setUploadingFor(null); return; }
     const { error: dbErr } = await supabase.from("cours_fichiers").insert({ cours_id: coursId, nom: nom || file.name, type, fichier_path: path, fichier_nom: file.name, taille_bytes: file.size });
