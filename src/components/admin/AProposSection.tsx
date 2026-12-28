@@ -100,7 +100,7 @@ export function AProposSection() {
     };
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error } = await supabase.from("profil").update(payload as any).eq("id", profil.id);
-    if (error) toast.error("Erreur — vérifiez la migration SQL ci-dessous");
+    if (error) toast.error("Erreur : " + error.message);
     else toast.success("Réseaux enregistrés");
     setSavingReseaux(false);
   }
@@ -139,7 +139,7 @@ export function AProposSection() {
             <div>
               <label className="block mb-1 font-dm-sans text-xs text-foreground/50 uppercase tracking-widest">Nom complet</label>
               <input className={inputCls} placeholder="Abdoul Aziz Fall" value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} />
-              <p className="font-dm-sans text-[10px] text-foreground/25 mt-0.5">Utilisé pour le SEO et les métadonnées</p>
+              <p className="font-dm-sans text-[10px] text-foreground/25 mt-0.5">Attribut alt de ta photo + métadonnées internes</p>
             </div>
             <div>
               <label className="block mb-1 font-dm-sans text-xs text-foreground/50 uppercase tracking-widest">Email de contact</label>
@@ -155,7 +155,7 @@ export function AProposSection() {
           <div>
             <label className="block mb-1 font-dm-sans text-xs text-foreground/50 uppercase tracking-widest">Institution</label>
             <input className={inputCls} placeholder="Université …" value={form.institution} onChange={(e) => setForm({ ...form, institution: e.target.value })} />
-            <p className="font-dm-sans text-[10px] text-foreground/25 mt-0.5">Référence principale — métadonnées SEO</p>
+            <p className="font-dm-sans text-[10px] text-foreground/25 mt-0.5">Affiché sur la page Contact (à droite du formulaire)</p>
           </div>
           <div>
             <label className="block mb-1 font-dm-sans text-xs text-foreground/50 uppercase tracking-widest">Photo de profil</label>
