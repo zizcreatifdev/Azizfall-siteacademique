@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   LayoutDashboard, MessageSquare, Calendar, BookOpen, FileText,
   Users, LogOut, Moon, Sun, Menu, X, Inbox,
-  FolderOpen, Contact2, UserCheck
+  FolderOpen, Contact2, UserCheck, Globe
 } from "lucide-react";
 
 const HomeSection           = lazy(() => import("@/components/admin/HomeSection").then((m) => ({ default: m.HomeSection })));
@@ -20,6 +20,7 @@ const AgendaSection         = lazy(() => import("@/components/admin/AgendaSectio
 const CollaborateursSection = lazy(() => import("@/components/admin/CollaborateursSection").then((m) => ({ default: m.CollaborateursSection })));
 const TachesSection         = lazy(() => import("@/components/admin/TachesSection").then((m) => ({ default: m.TachesSection })));
 const CRMSection            = lazy(() => import("@/components/admin/CRMSection").then((m) => ({ default: m.CRMSection })));
+const ConsultanceSection    = lazy(() => import("@/components/admin/ConsultanceSection").then((m) => ({ default: m.ConsultanceSection })));
 
 export const Route = createFileRoute("/admin/_auth/dashboard")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -40,10 +41,11 @@ const TAB_GROUPS: TabGroup[] = [
   {
     label: "Contenu",
     items: [
-      { id: "cours",          label: "Cours",         icon: BookOpen },
-      { id: "recherche",      label: "Publications",   icon: FileText },
-      { id: "agenda",         label: "Agenda",         icon: Calendar },
-      { id: "collaborateurs", label: "Collaborateurs", icon: UserCheck },
+      { id: "cours",          label: "Cours",          icon: BookOpen },
+      { id: "recherche",      label: "Publications",    icon: FileText },
+      { id: "consultance",    label: "Consultance",     icon: Globe },
+      { id: "agenda",         label: "Agenda",          icon: Calendar },
+      { id: "collaborateurs", label: "Collaborateurs",  icon: UserCheck },
     ],
   },
   {
@@ -100,6 +102,7 @@ function TabContent({ tab }: { tab: string }) {
     case "collaborateurs": return <Suspense fallback={<SectionFallback />}><CollaborateursSection /></Suspense>;
     case "taches":         return <Suspense fallback={<SectionFallback />}><TachesSection /></Suspense>;
     case "crm":            return <Suspense fallback={<SectionFallback />}><CRMSection /></Suspense>;
+    case "consultance":    return <Suspense fallback={<SectionFallback />}><ConsultanceSection /></Suspense>;
     case "apropos":        return <Suspense fallback={<SectionFallback />}><AProposSection /></Suspense>;
     default:               return <Soon label={ALL_TABS.find((t) => t.id === tab)?.label ?? tab} />;
   }

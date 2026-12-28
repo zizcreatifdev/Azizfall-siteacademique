@@ -10,14 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AgendaRouteImport } from './routes/agenda'
-import { Route as RendezVousRouteImport } from './routes/rendez-vous'
 import { Route as AProposRouteImport } from './routes/a-propos'
+import { Route as AgendaRouteImport } from './routes/agenda'
+import { Route as ConsultanceRouteImport } from './routes/consultance'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CoursRouteImport } from './routes/cours'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as RechercheRouteImport } from './routes/recherche'
 import { Route as RecrutementRouteImport } from './routes/recrutement'
+import { Route as RendezVousRouteImport } from './routes/rendez-vous'
 import { Route as AdminAuthRouteImport } from './routes/admin/_auth'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AdminAuthDashboardRouteImport } from './routes/admin/_auth/dashboard'
@@ -27,19 +28,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AProposRoute = AProposRouteImport.update({
+  id: '/a-propos',
+  path: '/a-propos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AgendaRoute = AgendaRouteImport.update({
   id: '/agenda',
   path: '/agenda',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RendezVousRoute = RendezVousRouteImport.update({
-  id: '/rendez-vous',
-  path: '/rendez-vous',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AProposRoute = AProposRouteImport.update({
-  id: '/a-propos',
-  path: '/a-propos',
+const ConsultanceRoute = ConsultanceRouteImport.update({
+  id: '/consultance',
+  path: '/consultance',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -67,6 +68,11 @@ const RecrutementRoute = RecrutementRouteImport.update({
   path: '/recrutement',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RendezVousRoute = RendezVousRouteImport.update({
+  id: '/rendez-vous',
+  path: '/rendez-vous',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminAuthRoute = AdminAuthRouteImport.update({
   id: '/admin/_auth',
   path: '/admin',
@@ -85,28 +91,30 @@ const AdminAuthDashboardRoute = AdminAuthDashboardRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/agenda': typeof AgendaRoute
-  '/rendez-vous': typeof RendezVousRoute
   '/a-propos': typeof AProposRoute
+  '/agenda': typeof AgendaRoute
+  '/consultance': typeof ConsultanceRoute
   '/contact': typeof ContactRoute
   '/cours': typeof CoursRoute
   '/portfolio': typeof PortfolioRoute
   '/recherche': typeof RechercheRoute
   '/recrutement': typeof RecrutementRoute
+  '/rendez-vous': typeof RendezVousRoute
   '/admin': typeof AdminAuthRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
   '/admin/dashboard': typeof AdminAuthDashboardRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/agenda': typeof AgendaRoute
-  '/rendez-vous': typeof RendezVousRoute
   '/a-propos': typeof AProposRoute
+  '/agenda': typeof AgendaRoute
+  '/consultance': typeof ConsultanceRoute
   '/contact': typeof ContactRoute
   '/cours': typeof CoursRoute
   '/portfolio': typeof PortfolioRoute
   '/recherche': typeof RechercheRoute
   '/recrutement': typeof RecrutementRoute
+  '/rendez-vous': typeof RendezVousRoute
   '/admin': typeof AdminAuthRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
   '/admin/dashboard': typeof AdminAuthDashboardRoute
@@ -114,14 +122,15 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/agenda': typeof AgendaRoute
-  '/rendez-vous': typeof RendezVousRoute
   '/a-propos': typeof AProposRoute
+  '/agenda': typeof AgendaRoute
+  '/consultance': typeof ConsultanceRoute
   '/contact': typeof ContactRoute
   '/cours': typeof CoursRoute
   '/portfolio': typeof PortfolioRoute
   '/recherche': typeof RechercheRoute
   '/recrutement': typeof RecrutementRoute
+  '/rendez-vous': typeof RendezVousRoute
   '/admin/_auth': typeof AdminAuthRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
   '/admin/_auth/dashboard': typeof AdminAuthDashboardRoute
@@ -130,42 +139,45 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/agenda'
-    | '/rendez-vous'
     | '/a-propos'
+    | '/agenda'
+    | '/consultance'
     | '/contact'
     | '/cours'
     | '/portfolio'
     | '/recherche'
     | '/recrutement'
+    | '/rendez-vous'
     | '/admin'
     | '/admin/login'
     | '/admin/dashboard'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/agenda'
-    | '/rendez-vous'
     | '/a-propos'
+    | '/agenda'
+    | '/consultance'
     | '/contact'
     | '/cours'
     | '/portfolio'
     | '/recherche'
     | '/recrutement'
+    | '/rendez-vous'
     | '/admin'
     | '/admin/login'
     | '/admin/dashboard'
   id:
     | '__root__'
     | '/'
-    | '/agenda'
-    | '/rendez-vous'
     | '/a-propos'
+    | '/agenda'
+    | '/consultance'
     | '/contact'
     | '/cours'
     | '/portfolio'
     | '/recherche'
     | '/recrutement'
+    | '/rendez-vous'
     | '/admin/_auth'
     | '/admin/login'
     | '/admin/_auth/dashboard'
@@ -173,14 +185,15 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AgendaRoute: typeof AgendaRoute
-  RendezVousRoute: typeof RendezVousRoute
   AProposRoute: typeof AProposRoute
+  AgendaRoute: typeof AgendaRoute
+  ConsultanceRoute: typeof ConsultanceRoute
   ContactRoute: typeof ContactRoute
   CoursRoute: typeof CoursRoute
   PortfolioRoute: typeof PortfolioRoute
   RechercheRoute: typeof RechercheRoute
   RecrutementRoute: typeof RecrutementRoute
+  RendezVousRoute: typeof RendezVousRoute
   AdminAuthRoute: typeof AdminAuthRouteWithChildren
   AdminLoginRoute: typeof AdminLoginRoute
 }
@@ -194,6 +207,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/a-propos': {
+      id: '/a-propos'
+      path: '/a-propos'
+      fullPath: '/a-propos'
+      preLoaderRoute: typeof AProposRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/agenda': {
       id: '/agenda'
       path: '/agenda'
@@ -201,18 +221,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AgendaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/rendez-vous': {
-      id: '/rendez-vous'
-      path: '/rendez-vous'
-      fullPath: '/rendez-vous'
-      preLoaderRoute: typeof RendezVousRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/a-propos': {
-      id: '/a-propos'
-      path: '/a-propos'
-      fullPath: '/a-propos'
-      preLoaderRoute: typeof AProposRouteImport
+    '/consultance': {
+      id: '/consultance'
+      path: '/consultance'
+      fullPath: '/consultance'
+      preLoaderRoute: typeof ConsultanceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -248,6 +261,13 @@ declare module '@tanstack/react-router' {
       path: '/recrutement'
       fullPath: '/recrutement'
       preLoaderRoute: typeof RecrutementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rendez-vous': {
+      id: '/rendez-vous'
+      path: '/rendez-vous'
+      fullPath: '/rendez-vous'
+      preLoaderRoute: typeof RendezVousRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/_auth': {
@@ -288,14 +308,15 @@ const AdminAuthRouteWithChildren = AdminAuthRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AgendaRoute: AgendaRoute,
-  RendezVousRoute: RendezVousRoute,
   AProposRoute: AProposRoute,
+  AgendaRoute: AgendaRoute,
+  ConsultanceRoute: ConsultanceRoute,
   ContactRoute: ContactRoute,
   CoursRoute: CoursRoute,
   PortfolioRoute: PortfolioRoute,
   RechercheRoute: RechercheRoute,
   RecrutementRoute: RecrutementRoute,
+  RendezVousRoute: RendezVousRoute,
   AdminAuthRoute: AdminAuthRouteWithChildren,
   AdminLoginRoute: AdminLoginRoute,
 }

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Clock, Banknote, ArrowRight, MapPin, Calendar, Layers, Microscope, Presentation, Wrench } from "lucide-react";
+import { Clock, Banknote, ArrowRight, MapPin, Calendar, Layers, Microscope, Presentation, Wrench, Globe } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -16,6 +16,7 @@ export const Route = createFileRoute("/")({
 type Poste = { id: string; titre: string; duree: string | null; remuneration: number | null; devise: string | null };
 type HeroImage = { id: string; url: string; alt: string | null; focal_point: string | null };
 type Event = { id: string; titre: string; date: string; heure_debut: string | null; type: string | null; lieu: string | null };
+type Consultance = { id: string; titre: string; description: string | null; photo_url: string | null };
 
 const TYPE_LABELS: Record<string, string> = {
   conference: "Conférence", atelier: "Atelier", exposition: "Exposition",
@@ -49,6 +50,7 @@ function Home() {
   const [postes, setPostes] = useState<Poste[]>([]);
   const [heroImages, setHeroImages] = useState<HeroImage[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
+  const [consultances, setConsultances] = useState<Consultance[]>([]);
   const [currentHero, setCurrentHero] = useState(0);
 
   useEffect(() => {
@@ -60,6 +62,9 @@ function Home() {
     });
     supabase.from("evenements").select("*").eq("is_public", true).order("date", { ascending: true }).limit(3).then(({ data }) => {
       if (data) setEvents(data as Event[]);
+    });
+    supabase.from("consultances").select("id,titre,description,photo_url").eq("visible", true).order("ordre", { ascending: true }).limit(3).then(({ data }) => {
+      if (data) setConsultances(data as Consultance[]);
     });
   }, []);
 
@@ -85,15 +90,15 @@ function Home() {
 
         <div className="absolute bottom-12 left-0 right-0 px-8 md:px-14">
           <span className="font-dm-sans text-[10px] uppercase tracking-[0.4em] text-white/40 block mb-3">
-            Design graphique · Recherche · Conseil
+            Design · Recherche · Communication stratégique
           </span>
           <h1 className="font-bebas uppercase leading-[0.9] tracking-wide text-white"
             style={{ fontSize: "clamp(4rem, 11vw, 7.5rem)" }}>
             Abdoul Aziz Fall
           </h1>
           <p className="font-dm-serif italic text-white/55 mt-4 leading-relaxed"
-            style={{ fontSize: "clamp(1rem, 1.4vw, 1.15rem)", maxWidth: "30rem" }}>
-            Le design comme langage.<br />La recherche comme territoire.
+            style={{ fontSize: "clamp(1rem, 1.4vw, 1.15rem)", maxWidth: "32rem" }}>
+            Le design comme langage.<br />La recherche comme territoire.<br />La communication comme levier d'action.
           </p>
           <div className="flex flex-wrap gap-3 mt-7">
             <Link to="/recherche"
@@ -182,6 +187,53 @@ function Home() {
         </div>
       </section>
 
+      {/* ── Consultance ──────────────────────────────────────────────────── */}
+      {consultances.length > 0 && (
+        <section className="border-t border-foreground/10 py-20 px-4">
+          <div className="mx-auto max-w-4xl">
+            <div className="flex items-end justify-between gap-6 mb-10">
+              <div>
+                <span className="font-dm-sans text-xs uppercase tracking-[0.2em] text-primary">Conseil</span>
+                <h2 className="mt-1 font-bebas text-[clamp(2rem,5vw,3.5rem)] uppercase tracking-wider text-foreground leading-tight">
+                  Communication stratégique
+                </h2>
+                <p className="mt-2 font-dm-serif text-base italic text-foreground/45 max-w-sm">
+                  Missions institutionnelles et événements d'envergure internationale.
+                </p>
+              </div>
+              <Link to="/consultance"
+                className="inline-flex items-center gap-2 rounded-sm border border-primary/30 px-5 py-2.5 font-dm-sans text-xs font-semibold uppercase tracking-widest text-primary hover:bg-primary hover:text-white transition-colors shrink-0">
+                Toutes les missions <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              {consultances.map((c) => (
+                <Link key={c.id} to="/consultance"
+                  className="group rounded-sm border border-foreground/10 overflow-hidden hover:border-foreground/25 transition-colors">
+                  {c.photo_url ? (
+                    <div className="relative h-44 overflow-hidden bg-black">
+                      <img src={c.photo_url} alt={c.titre}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                    </div>
+                  ) : (
+                    <div className="h-44 bg-foreground/[0.03] flex items-center justify-center border-b border-foreground/10">
+                      <Globe className="h-8 w-8 text-foreground/10" />
+                    </div>
+                  )}
+                  <div className="p-4">
+                    <p className="font-dm-serif text-base text-foreground leading-snug line-clamp-2">{c.titre}</p>
+                    {c.description && (
+                      <p className="mt-1.5 font-dm-sans text-xs text-foreground/45 line-clamp-2 leading-relaxed">{c.description}</p>
+                    )}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* ── Événements ───────────────────────────────────────────────────── */}
       {events.length > 0 && (
         <section className="border-t border-foreground/10 py-20 px-4">
@@ -229,7 +281,7 @@ function Home() {
             {[
               { to: "/cours", label: "Cours", tag: "Enseignement", desc: "Supports, exercices et ressources pédagogiques pour mes étudiants.", accent: false },
               { to: "/recherche", label: "Recherche", tag: "Publications", desc: "Articles, projets de recherche et travaux en design graphique.", accent: true },
-              { to: "/portfolio", label: "Portfolio", tag: "Créations", desc: "Travaux de design, direction artistique et projets graphiques.", accent: false },
+              { to: "/consultance", label: "Consultance", tag: "Communication", desc: "Missions de communication stratégique et conseil institutionnel.", accent: false },
             ].map((item) => (
               <Link key={item.to} to={item.to}
                 className={`group relative rounded-sm border p-7 overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-lg ${item.accent ? "border-primary/20 bg-primary/[0.03] hover:bg-primary/[0.06]" : "border-foreground/10 hover:border-foreground/20"}`}>
