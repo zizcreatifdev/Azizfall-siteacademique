@@ -118,25 +118,6 @@ export function MerciSection() {
 
   return (
     <div className="max-w-2xl">
-      {/* SQL */}
-      <div className="mb-6 rounded-sm border border-foreground/10 bg-primary/5 p-4">
-        <p className="font-dm-sans text-[10px] text-foreground/40 uppercase tracking-widest mb-2">SQL a executer dans Supabase (une seule fois)</p>
-        <pre className="font-mono text-[10px] text-primary/80 overflow-x-auto whitespace-pre-wrap">{`CREATE TABLE IF NOT EXISTS public.merci_config (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  remerciements TEXT,
-  image1_url TEXT,
-  image1_label TEXT,
-  image2_url TEXT,
-  image2_label TEXT,
-  created_at TIMESTAMPTZ DEFAULT now()
-);
-ALTER TABLE public.merci_config ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public read merci_config"
-  ON public.merci_config FOR SELECT USING (true);
-CREATE POLICY "Auth all merci_config"
-  ON public.merci_config FOR ALL USING (auth.role() = 'authenticated');`}</pre>
-      </div>
-
       <form onSubmit={save} className="flex flex-col gap-6">
         {/* Texte */}
         <div>
@@ -144,7 +125,7 @@ CREATE POLICY "Auth all merci_config"
             Texte de remerciements
           </label>
           <p className="font-dm-sans text-[10px] text-foreground/25 mb-1.5">
-            Affiche en italique sur la page /merci - mentionne Olivier Lopez ici
+            Affiche en italique sur la page A propos, apres la section Recherche
           </p>
           <Suspense fallback={<Skeleton className="h-40 rounded-sm" />}>
             <RichTextEditor
