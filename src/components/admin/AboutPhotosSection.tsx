@@ -71,8 +71,6 @@ export function AboutPhotosSection() {
     setPhotos(updated.map((p, idx) => ({ ...p, ordre: idx })));
   }
 
-  const [showSql, setShowSql] = useState(false);
-
   if (loading)
     return (
       <div className="flex flex-col gap-3">
@@ -82,31 +80,6 @@ export function AboutPhotosSection() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* SQL hint - masqué par défaut */}
-      <div className="rounded-sm border border-foreground/10 bg-foreground/[0.02]">
-        <button
-          onClick={() => setShowSql(!showSql)}
-          className="w-full flex items-center justify-between px-4 py-2.5 font-dm-sans text-[10px] uppercase tracking-wider text-foreground/30 hover:text-foreground/50 transition-colors"
-        >
-          <span>SQL de création (si table absente)</span>
-          <span>{showSql ? "▲" : "▼"}</span>
-        </button>
-        {showSql && (
-          <pre className="font-mono text-[10px] text-primary/80 bg-primary/5 rounded-sm mx-4 mb-4 p-3 overflow-x-auto whitespace-pre-wrap">{`CREATE TABLE IF NOT EXISTS public.about_photos (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  url TEXT NOT NULL,
-  caption TEXT,
-  ordre INTEGER DEFAULT 0,
-  created_at TIMESTAMPTZ DEFAULT now()
-);
-ALTER TABLE public.about_photos ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public read about_photos"
-  ON public.about_photos FOR SELECT USING (true);
-CREATE POLICY "Auth all about_photos"
-  ON public.about_photos FOR ALL USING (auth.role() = 'authenticated');`}</pre>
-        )}
-      </div>
-
       <div className="flex items-center justify-between">
         <p className="font-dm-sans text-xs text-foreground/40">
           Photos de la section "Instants" - elles s'affichent dans l'ordre ci-dessous.
