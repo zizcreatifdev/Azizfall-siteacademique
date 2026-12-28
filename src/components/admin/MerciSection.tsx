@@ -140,7 +140,7 @@ export function MerciSection() {
         </div>
 
         {/* Images */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 gap-6">
           {([1, 2] as const).map((slot) => {
             const url = slot === 1 ? form.image1_url : form.image2_url;
             const labelField = slot === 1 ? "image1_label" : "image2_label";
@@ -152,7 +152,7 @@ export function MerciSection() {
                 <label className="font-dm-sans text-xs text-foreground/50 uppercase tracking-widest">
                   Image {slot}{slot === 1 ? " - Remerciements" : " - Page de garde"}
                 </label>
-                <div className="relative rounded-sm border border-dashed border-foreground/15 bg-foreground/[0.02] overflow-hidden aspect-[3/4] flex items-center justify-center">
+                <div className="relative rounded-sm border border-dashed border-foreground/15 bg-foreground/[0.02] overflow-hidden aspect-video flex items-center justify-center">
                   {url ? (
                     <>
                       <img src={url} alt="" className="w-full h-full object-contain" />
