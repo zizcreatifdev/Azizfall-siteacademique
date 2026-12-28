@@ -21,6 +21,7 @@ const CollaborateursSection = lazy(() => import("@/components/admin/Collaborateu
 const TachesSection         = lazy(() => import("@/components/admin/TachesSection").then((m) => ({ default: m.TachesSection })));
 const CRMSection            = lazy(() => import("@/components/admin/CRMSection").then((m) => ({ default: m.CRMSection })));
 const ConsultanceSection    = lazy(() => import("@/components/admin/ConsultanceSection").then((m) => ({ default: m.ConsultanceSection })));
+const MerciSection          = lazy(() => import("@/components/admin/MerciSection").then((m) => ({ default: m.MerciSection })));
 
 export const Route = createFileRoute("/admin/_auth/dashboard")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -67,6 +68,7 @@ const TAB_GROUPS: TabGroup[] = [
     label: "Paramètres",
     items: [
       { id: "apropos", label: "À propos", icon: LayoutDashboard },
+      { id: "merci",   label: "Page Merci", icon: LayoutDashboard },
     ],
   },
 ];
@@ -104,6 +106,7 @@ function TabContent({ tab }: { tab: string }) {
     case "crm":            return <Suspense fallback={<SectionFallback />}><CRMSection /></Suspense>;
     case "consultance":    return <Suspense fallback={<SectionFallback />}><ConsultanceSection /></Suspense>;
     case "apropos":        return <Suspense fallback={<SectionFallback />}><AProposSection /></Suspense>;
+    case "merci":          return <Suspense fallback={<SectionFallback />}><MerciSection /></Suspense>;
     default:               return <Soon label={ALL_TABS.find((t) => t.id === tab)?.label ?? tab} />;
   }
 }

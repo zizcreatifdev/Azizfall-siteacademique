@@ -18,6 +18,7 @@ import { Route as CoursRouteImport } from './routes/cours'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as RechercheRouteImport } from './routes/recherche'
 import { Route as RecrutementRouteImport } from './routes/recrutement'
+import { Route as MerciRouteImport } from './routes/merci'
 import { Route as RendezVousRouteImport } from './routes/rendez-vous'
 import { Route as AdminAuthRouteImport } from './routes/admin/_auth'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
@@ -68,6 +69,11 @@ const RecrutementRoute = RecrutementRouteImport.update({
   path: '/recrutement',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MerciRoute = MerciRouteImport.update({
+  id: '/merci',
+  path: '/merci',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RendezVousRoute = RendezVousRouteImport.update({
   id: '/rendez-vous',
   path: '/rendez-vous',
@@ -91,6 +97,7 @@ const AdminAuthDashboardRoute = AdminAuthDashboardRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/merci': typeof MerciRoute
   '/a-propos': typeof AProposRoute
   '/agenda': typeof AgendaRoute
   '/consultance': typeof ConsultanceRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/merci': typeof MerciRoute
   '/a-propos': typeof AProposRoute
   '/agenda': typeof AgendaRoute
   '/consultance': typeof ConsultanceRoute
@@ -122,6 +130,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/merci': typeof MerciRoute
   '/a-propos': typeof AProposRoute
   '/agenda': typeof AgendaRoute
   '/consultance': typeof ConsultanceRoute
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/merci'
     | '/a-propos'
     | '/agenda'
     | '/consultance'
@@ -154,6 +164,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/merci'
     | '/a-propos'
     | '/agenda'
     | '/consultance'
@@ -169,6 +180,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/merci'
     | '/a-propos'
     | '/agenda'
     | '/consultance'
@@ -185,6 +197,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  MerciRoute: typeof MerciRoute
   AProposRoute: typeof AProposRoute
   AgendaRoute: typeof AgendaRoute
   ConsultanceRoute: typeof ConsultanceRoute
@@ -205,6 +218,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/merci': {
+      id: '/merci'
+      path: '/merci'
+      fullPath: '/merci'
+      preLoaderRoute: typeof MerciRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/a-propos': {
@@ -308,6 +328,7 @@ const AdminAuthRouteWithChildren = AdminAuthRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  MerciRoute: MerciRoute,
   AProposRoute: AProposRoute,
   AgendaRoute: AgendaRoute,
   ConsultanceRoute: ConsultanceRoute,

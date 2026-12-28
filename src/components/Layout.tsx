@@ -96,7 +96,10 @@ function Footer() {
             </Link>
           ))}
         </div>
-        <p className="font-dm-sans text-xs text-foreground/20">© {new Date().getFullYear()} Abdoul Aziz Fall</p>
+        <div className="flex items-center gap-4">
+          <p className="font-dm-sans text-xs text-foreground/20">© {new Date().getFullYear()} Abdoul Aziz Fall</p>
+          <Link to="/merci" className="font-dm-sans text-xs text-foreground/20 hover:text-foreground/50 uppercase tracking-widest transition-colors">Merci</Link>
+        </div>
       </div>
     </footer>
   );
