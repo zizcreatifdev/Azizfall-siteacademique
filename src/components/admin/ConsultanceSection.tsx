@@ -9,6 +9,7 @@ type Consultance = {
   titre: string;
   description: string | null;
   photo_url: string | null;
+  video_url: string | null;
   ordre: number;
   visible: boolean;
   created_at: string;
@@ -21,6 +22,7 @@ const empty = {
   titre: "",
   description: null as string | null,
   photo_url: null as string | null,
+  video_url: null as string | null,
   ordre: 0,
   visible: true,
 };
@@ -47,7 +49,7 @@ export function ConsultanceSection() {
 
   function openAdd() { setForm(empty); setEditId(null); setModal(true); }
   function openEdit(c: Consultance) {
-    setForm({ titre: c.titre, description: c.description, photo_url: c.photo_url, ordre: c.ordre, visible: c.visible });
+    setForm({ titre: c.titre, description: c.description, photo_url: c.photo_url, video_url: c.video_url, ordre: c.ordre, visible: c.visible });
     setEditId(c.id);
     setModal(true);
   }
@@ -197,6 +199,17 @@ export function ConsultanceSection() {
                   value={form.description ?? ""}
                   onChange={(e) => setForm((f) => ({ ...f, description: e.target.value || null }))}
                   placeholder="Décrivez la mission, le contexte, votre rôle..."
+                />
+              </div>
+              <div>
+                <label className="font-dm-sans text-xs uppercase tracking-wider text-foreground/40 block mb-1.5">
+                  Lien vidéo YouTube (optionnel)
+                </label>
+                <input
+                  className={inputCls}
+                  value={form.video_url ?? ""}
+                  onChange={(e) => setForm((f) => ({ ...f, video_url: e.target.value || null }))}
+                  placeholder="https://www.youtube.com/watch?v=... ou https://youtu.be/..."
                 />
               </div>
               <div>

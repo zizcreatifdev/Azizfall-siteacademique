@@ -18,7 +18,20 @@ type Consultance = {
   titre: string;
   description: string | null;
   photo_url: string | null;
+  video_url: string | null;
 };
+
+function youtubeEmbedUrl(url: string): string | null {
+  try {
+    const u = new URL(url);
+    let id: string | null = null;
+    if (u.hostname.includes("youtu.be")) id = u.pathname.slice(1);
+    else if (u.hostname.includes("youtube.com")) id = u.searchParams.get("v");
+    return id ? `https://www.youtube.com/embed/${id}?rel=0&modestbranding=1` : null;
+  } catch {
+    return null;
+  }
+}
 
 function Modal({ items, index, onClose, onPrev, onNext }: {
   items: Consultance[];
@@ -80,6 +93,19 @@ function Modal({ items, index, onClose, onPrev, onNext }: {
           <X className="h-4 w-4" />
         </button>
 
+        {/* Video embed */}
+        {c.video_url && youtubeEmbedUrl(c.video_url) && (
+          <div className="relative w-full" style={{ paddingBottom: "56.25%" }}>
+            <iframe
+              src={youtubeEmbedUrl(c.video_url)!}
+              className="absolute inset-0 h-full w-full"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              title={c.titre}
+            />
+          </div>
+        )}
+
         {/* Content */}
         <div className="p-7">
           <span className="font-dm-sans text-[10px] uppercase tracking-[0.3em] text-primary">
@@ -126,7 +152,7 @@ function ConsultancePage() {
   useEffect(() => {
     supabase
       .from("consultances")
-      .select("id,titre,description,photo_url")
+      .select("id,titre,description,photo_url,video_url")
       .eq("visible", true)
       .order("ordre", { ascending: true })
       .then(({ data }) => {
