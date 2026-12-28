@@ -76,7 +76,13 @@ export function AProposSection() {
     if (upErr) { toast.error("Erreur upload : " + upErr.message); setUploadingPhoto(false); return; }
     const { data: { publicUrl } } = supabase.storage.from("images").getPublicUrl(path);
     setForm((f) => ({ ...f, photo_url: publicUrl }));
-    toast.success("Photo uploadée — cliquez sur Enregistrer le profil pour sauvegarder");
+    if (profil) {
+      const { error } = await supabase.from("profil").update({ photo_url: publicUrl }).eq("id", profil.id);
+      if (error) toast.error("Upload OK mais erreur sauvegarde : " + error.message);
+      else toast.success("Photo de profil enregistrée");
+    } else {
+      toast.success("Photo uploadée — enregistre le profil pour sauvegarder");
+    }
     setUploadingPhoto(false);
     if (photoRef.current) photoRef.current.value = "";
   }
