@@ -1,7 +1,8 @@
-import { useState, useEffect, lazy, Suspense } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
+import { Upload } from "lucide-react";
 import { HeroSection } from "./HeroSection";
 import { RdvSection } from "./RdvSection";
 import { AboutPhotosSection } from "./AboutPhotosSection";
@@ -31,6 +32,9 @@ export function AProposSection() {
   const [reseaux, setReseaux] = useState({ linkedin_url: "", researchgate_url: "", googlescholar_url: "", orcid_url: "" });
   const [saving, setSaving] = useState(false);
   const [savingReseaux, setSavingReseaux] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [showReseauxSql, setShowReseauxSql] = useState(false);
+  const photoRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     supabase.from("profil").select("*").single().then(({ data }) => {
@@ -61,6 +65,20 @@ export function AProposSection() {
       if (error) toast.error("Erreur"); else { setProfil(data as Profil); toast.success("Profil créé"); }
     }
     setSaving(false);
+  }
+
+  async function uploadProfilePhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingPhoto(true);
+    const path = `profil/${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
+    const { error: upErr } = await supabase.storage.from("images").upload(path, file, { upsert: false });
+    if (upErr) { toast.error("Erreur upload : " + upErr.message); setUploadingPhoto(false); return; }
+    const { data: { publicUrl } } = supabase.storage.from("images").getPublicUrl(path);
+    setForm((f) => ({ ...f, photo_url: publicUrl }));
+    toast.success("Photo uploadée — cliquez sur Enregistrer le profil pour sauvegarder");
+    setUploadingPhoto(false);
+    if (photoRef.current) photoRef.current.value = "";
   }
 
   async function saveReseaux() {
@@ -113,33 +131,47 @@ export function AProposSection() {
             <div>
               <label className="block mb-1 font-dm-sans text-xs text-foreground/50 uppercase tracking-widest">Nom complet</label>
               <input className={inputCls} placeholder="Abdoul Aziz Fall" value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} />
+              <p className="font-dm-sans text-[10px] text-foreground/25 mt-0.5">Utilisé pour le SEO et les métadonnées</p>
             </div>
             <div>
               <label className="block mb-1 font-dm-sans text-xs text-foreground/50 uppercase tracking-widest">Email de contact</label>
               <input className={inputCls} type="email" placeholder="contact@exemple.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+              <p className="font-dm-sans text-[10px] text-foreground/25 mt-0.5">Page Contact</p>
             </div>
           </div>
           <div>
             <label className="block mb-1 font-dm-sans text-xs text-foreground/50 uppercase tracking-widest">Titre / poste</label>
             <input className={inputCls} placeholder="Designer graphique & Chercheur" value={form.titre} onChange={(e) => setForm({ ...form, titre: e.target.value })} />
+            <p className="font-dm-sans text-[10px] text-foreground/25 mt-0.5">Affiché en petit sous ton nom sur la page À propos</p>
           </div>
           <div>
             <label className="block mb-1 font-dm-sans text-xs text-foreground/50 uppercase tracking-widest">Institution</label>
             <input className={inputCls} placeholder="Université …" value={form.institution} onChange={(e) => setForm({ ...form, institution: e.target.value })} />
+            <p className="font-dm-sans text-[10px] text-foreground/25 mt-0.5">Référence principale — métadonnées SEO</p>
           </div>
           <div>
-            <label className="block mb-1 font-dm-sans text-xs text-foreground/50 uppercase tracking-widest">Photo (URL)</label>
-            <input className={inputCls} placeholder="https://…" value={form.photo_url} onChange={(e) => setForm({ ...form, photo_url: e.target.value })} />
+            <label className="block mb-1 font-dm-sans text-xs text-foreground/50 uppercase tracking-widest">Photo de profil</label>
+            <div className="flex gap-2">
+              <input className={inputCls} placeholder="https://… ou utilise le bouton upload →" value={form.photo_url} onChange={(e) => setForm({ ...form, photo_url: e.target.value })} />
+              <label className={`cursor-pointer shrink-0 inline-flex items-center gap-1.5 rounded-sm border border-foreground/15 px-3 py-2 font-dm-sans text-xs text-foreground/50 hover:border-primary hover:text-primary transition-colors ${uploadingPhoto ? "opacity-50 pointer-events-none" : ""}`}>
+                <Upload className="h-3.5 w-3.5" />
+                {uploadingPhoto ? "…" : "Upload"}
+                <input ref={photoRef} type="file" accept="image/*" className="hidden" onChange={uploadProfilePhoto} />
+              </label>
+            </div>
+            <p className="font-dm-sans text-[10px] text-foreground/25 mt-0.5">Hero de la page À propos — portrait recommandé</p>
             {form.photo_url && (
-              <img src={form.photo_url} alt="Aperçu photo" className="mt-2 w-20 h-20 object-cover rounded-full border border-foreground/10" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+              <img src={form.photo_url} alt="Aperçu" className="mt-2 w-20 h-20 object-cover rounded-sm border border-foreground/10" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
             )}
           </div>
           <div>
             <label className="block mb-1 font-dm-sans text-xs text-foreground/50 uppercase tracking-widest">URL CV (PDF)</label>
             <input className={inputCls} placeholder="https://…" value={form.cv_url} onChange={(e) => setForm({ ...form, cv_url: e.target.value })} />
+            <p className="font-dm-sans text-[10px] text-foreground/25 mt-0.5">Bouton téléchargement dans le hero À propos</p>
           </div>
           <div>
             <label className="block mb-1 font-dm-sans text-xs text-foreground/50 uppercase tracking-widest">Biographie</label>
+            <p className="font-dm-sans text-[10px] text-foreground/25 mb-1.5">Texte affiché en italique sous ton nom dans le hero — reste court (2-3 phrases)</p>
             <Suspense fallback={<Skeleton className="h-40 rounded-sm" />}>
               <RichTextEditor content={form.bio} onChange={(html) => setForm({ ...form, bio: html })} />
             </Suspense>
@@ -154,14 +186,22 @@ export function AProposSection() {
 
       {subTab === "reseaux" && (
         <div className="flex flex-col gap-5">
-          <div className="rounded-sm border border-foreground/10 bg-foreground/[0.02] p-4">
-            <p className="font-dm-sans text-[10px] uppercase tracking-wider text-foreground/40 mb-2">Migration SQL requise</p>
-            <p className="font-dm-sans text-[10px] text-foreground/40 mb-3">Exécutez dans le SQL Editor Supabase si ce n'est pas déjà fait :</p>
-            <pre className="font-mono text-[10px] text-primary/80 bg-primary/5 rounded-sm p-3 overflow-x-auto whitespace-pre-wrap">{`ALTER TABLE public.profil
+          <p className="font-dm-sans text-xs text-foreground/35">Seuls les liens renseignés s'affichent sur le site public.</p>
+          <div className="rounded-sm border border-foreground/10">
+            <button
+              onClick={() => setShowReseauxSql(s => !s)}
+              className="w-full flex items-center justify-between px-4 py-2.5 font-dm-sans text-[10px] uppercase tracking-wider text-foreground/25 hover:text-foreground/40 transition-colors"
+            >
+              <span>SQL de migration (si colonnes absentes)</span>
+              <span>{showReseauxSql ? "▲" : "▼"}</span>
+            </button>
+            {showReseauxSql && (
+              <pre className="font-mono text-[10px] text-primary/80 bg-primary/5 rounded-sm mx-4 mb-4 p-3 overflow-x-auto whitespace-pre-wrap">{`ALTER TABLE public.profil
   ADD COLUMN IF NOT EXISTS linkedin_url TEXT,
   ADD COLUMN IF NOT EXISTS researchgate_url TEXT,
   ADD COLUMN IF NOT EXISTS googlescholar_url TEXT,
   ADD COLUMN IF NOT EXISTS orcid_url TEXT;`}</pre>
+            )}
           </div>
           {[
             { key: "linkedin_url",      label: "LinkedIn",       placeholder: "https://linkedin.com/in/…" },

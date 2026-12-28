@@ -17,6 +17,7 @@ export const Route = createFileRoute("/a-propos")({
 type Profil = {
   nom: string | null;
   titre: string | null;
+  institution: string | null;
   bio: string | null;
   photo_url: string | null;
   cv_url: string | null;
@@ -168,7 +169,7 @@ function APropos() {
             <img
               src={profil.photo_url}
               alt={profil.nom ?? "Abdoul Aziz Fall"}
-              className="w-full h-full min-h-[55vw] lg:min-h-screen object-cover object-top"
+              className="w-full h-full min-h-[55vw] lg:min-h-screen object-cover object-center"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center min-h-[55vw] lg:min-h-screen">
@@ -180,9 +181,12 @@ function APropos() {
         {/* Text */}
         <div className="flex flex-col justify-end px-8 lg:px-16 pb-16 pt-24 lg:pt-24 min-h-[60vh] lg:min-h-screen">
           <p className="font-dm-sans text-[0.6rem] uppercase tracking-[0.4em] text-primary mb-4">Dakar · Montréal</p>
-          <h1 className="font-bebas text-[clamp(3.5rem,7vw,5.5rem)] uppercase leading-[0.92] tracking-wide text-foreground mb-6">
+          <h1 className="font-bebas text-[clamp(3.5rem,7vw,5.5rem)] uppercase leading-[0.92] tracking-wide text-foreground mb-3">
             Abdoul<br />Aziz<br />Fall
           </h1>
+          {!loading && profil?.titre && (
+            <p className="font-dm-sans text-[0.68rem] uppercase tracking-[0.2em] text-foreground/35 mb-5">{profil.titre}</p>
+          )}
           {loading ? (
             <div className="space-y-2 mb-8 max-w-md">
               <Skeleton className="h-4 w-full" />

@@ -9,6 +9,7 @@ export function RdvSection() {
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [profilId, setProfilId] = useState<string | null>(null);
+  const [showSql, setShowSql] = useState(false);
 
   useEffect(() => {
     supabase.from("profil").select("id, calcom_url").single().then(({ data }) => {
@@ -96,14 +97,21 @@ export function RdvSection() {
         </ol>
       </div>
 
-      {/* Migration SQL */}
-      <div className="rounded-sm border border-foreground/8 p-4">
-        <p className="font-dm-sans text-[10px] uppercase tracking-wider text-foreground/30 mb-2">Migration Supabase requise</p>
-        <p className="font-dm-sans text-[10px] text-foreground/40 mb-2">Exécutez cette requête dans le SQL Editor Supabase si ce n'est pas déjà fait :</p>
-        <pre className="font-mono text-[10px] text-primary/80 bg-primary/5 rounded-sm p-3 overflow-x-auto whitespace-pre-wrap">
+      {/* Migration SQL — masquée */}
+      <div className="rounded-sm border border-foreground/8">
+        <button
+          onClick={() => setShowSql(s => !s)}
+          className="w-full flex items-center justify-between px-4 py-2.5 font-dm-sans text-[10px] uppercase tracking-wider text-foreground/25 hover:text-foreground/40 transition-colors"
+        >
+          <span>SQL de migration (si colonne absente)</span>
+          <span>{showSql ? "▲" : "▼"}</span>
+        </button>
+        {showSql && (
+          <pre className="font-mono text-[10px] text-primary/80 bg-primary/5 rounded-sm mx-4 mb-4 p-3 overflow-x-auto whitespace-pre-wrap">
 {`ALTER TABLE public.profil
   ADD COLUMN IF NOT EXISTS calcom_url TEXT;`}
-        </pre>
+          </pre>
+        )}
       </div>
     </div>
   );
