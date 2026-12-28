@@ -59,10 +59,12 @@ export function AProposSection() {
     const payload = { nom: form.nom || null, titre: form.titre || null, institution: form.institution || null, bio: form.bio || null, email: form.email || null, photo_url: form.photo_url || null, cv_url: form.cv_url || null };
     if (profil) {
       const { error } = await supabase.from("profil").update(payload).eq("id", profil.id);
-      if (error) toast.error("Erreur"); else toast.success("Profil mis à jour");
+      if (error) toast.error("Erreur : " + error.message + (error.details ? ` — ${error.details}` : ""));
+      else toast.success("Profil mis à jour");
     } else {
       const { data, error } = await supabase.from("profil").insert(payload).select().single();
-      if (error) toast.error("Erreur"); else { setProfil(data as Profil); toast.success("Profil créé"); }
+      if (error) toast.error("Erreur : " + error.message);
+      else { setProfil(data as Profil); toast.success("Profil créé"); }
     }
     setSaving(false);
   }
