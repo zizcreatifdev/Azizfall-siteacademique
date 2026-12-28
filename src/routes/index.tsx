@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Clock, Banknote, ArrowRight, MapPin, Calendar, Layers, Microscope, Presentation, Wrench, Globe } from "lucide-react";
+import { Clock, Banknote, ArrowRight, MapPin, Calendar, Globe } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -24,28 +24,6 @@ const TYPE_LABELS: Record<string, string> = {
   cours: "Cours ouvert", soutenance: "Soutenance", autre: "Événement",
 };
 
-const SERVICES = [
-  {
-    icon: Layers,
-    titre: "Direction artistique",
-    desc: "Conseil en design graphique, identité visuelle et systèmes de communication pour institutions, entreprises et projets culturels.",
-  },
-  {
-    icon: Microscope,
-    titre: "Recherche appliquée",
-    desc: "Accompagnement de projets de recherche en design, sémiologie et culture visuelle. Collaboration pour publications et études.",
-  },
-  {
-    icon: Presentation,
-    titre: "Formation & ateliers",
-    desc: "Interventions pédagogiques sur mesure, ateliers de pratique et conférences pour universités, écoles et organisations.",
-  },
-  {
-    icon: Wrench,
-    titre: "Projets sur mesure",
-    desc: "Conception et réalisation de projets graphiques complexes, édition, signalétique et communication institutionnelle.",
-  },
-];
 
 function Home() {
   const [postes, setPostes] = useState<Poste[]>([]);
@@ -148,53 +126,7 @@ function Home() {
         </div>
       </section>
 
-      {/* ── Conseil & Expertise ──────────────────────────────────────────── */}
-      <section className="border-t border-foreground/10 py-20 px-4">
-        <div className="mx-auto max-w-4xl">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
-            <div>
-              <span className="font-dm-sans text-xs uppercase tracking-[0.2em] text-primary">Conseil</span>
-              <h2 className="mt-1 font-bebas text-[clamp(2rem,5vw,3.5rem)] uppercase tracking-wider text-foreground leading-tight">
-                Expertise & Services
-              </h2>
-              <p className="mt-3 font-dm-serif text-base italic text-foreground/45 max-w-sm">
-                Chercheur et enseignant, j'accompagne également institutions et entreprises dans leurs projets de design.
-              </p>
-            </div>
-            <Link to="/contact"
-              className="inline-flex items-center gap-2 rounded-sm border border-primary/30 px-5 py-2.5 font-dm-sans text-xs font-semibold uppercase tracking-widest text-primary hover:bg-primary hover:text-white transition-colors shrink-0">
-              Discuter d'un projet <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-foreground/8 rounded-sm overflow-hidden border border-foreground/8">
-            {SERVICES.map((s) => {
-              const Icon = s.icon;
-              return (
-                <div key={s.titre} className="bg-background p-7 group hover:bg-primary/[0.03] transition-colors">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="rounded-sm bg-primary/10 p-2 group-hover:bg-primary/15 transition-colors">
-                      <Icon className="h-4 w-4 text-primary" />
-                    </div>
-                    <h3 className="font-dm-sans text-sm font-semibold text-foreground">{s.titre}</h3>
-                  </div>
-                  <p className="font-dm-sans text-sm text-foreground/50 leading-relaxed">{s.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="mt-6 flex items-center gap-4 rounded-sm border border-foreground/8 bg-foreground/[0.02] px-6 py-4">
-            <div className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
-            <p className="font-dm-sans text-sm text-foreground/50">
-              Disponible pour des missions ponctuelles, des collaborations continues ou des interventions académiques.
-            </p>
-            <Link to="/contact" className="font-dm-sans text-xs font-semibold text-primary hover:underline shrink-0 ml-auto">
-              Prendre contact →
-            </Link>
-          </div>
-        </div>
-      </section>
 
       {/* ── Consultance ──────────────────────────────────────────────────── */}
       {consultances.length > 0 && (
