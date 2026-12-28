@@ -68,7 +68,6 @@ const TAB_GROUPS: TabGroup[] = [
     label: "Paramètres",
     items: [
       { id: "apropos", label: "À propos", icon: LayoutDashboard },
-      { id: "merci",   label: "Page Merci", icon: LayoutDashboard },
     ],
   },
 ];

@@ -6,6 +6,7 @@ import { Upload } from "lucide-react";
 import { HeroSection } from "./HeroSection";
 import { RdvSection } from "./RdvSection";
 import { AboutPhotosSection } from "./AboutPhotosSection";
+import { MerciSection } from "./MerciSection";
 
 const RichTextEditor = lazy(() => import("./RichTextEditor"));
 
@@ -22,7 +23,7 @@ type Profil = {
 
 const inputCls = "rounded-sm border border-foreground/10 bg-background px-3 py-2 font-dm-sans text-sm text-foreground placeholder:text-foreground/25 outline-none focus:border-primary transition-colors w-full";
 
-type SubTab = "profil" | "reseaux" | "rdv" | "hero" | "galerie";
+type SubTab = "profil" | "reseaux" | "rdv" | "hero" | "galerie" | "merci";
 
 export function AProposSection() {
   const [subTab, setSubTab] = useState<SubTab>("profil");
@@ -111,6 +112,7 @@ export function AProposSection() {
     { id: "rdv",      label: "Rendez-vous" },
     { id: "hero",     label: "Hero Images" },
     { id: "galerie",  label: "Galerie À propos" },
+    { id: "merci",    label: "Merci & Soutenance" },
   ];
 
   if (loading) return (
@@ -240,6 +242,8 @@ export function AProposSection() {
       {subTab === "hero" && <HeroSection />}
 
       {subTab === "galerie" && <AboutPhotosSection />}
+
+      {subTab === "merci" && <MerciSection />}
     </div>
   );
 }

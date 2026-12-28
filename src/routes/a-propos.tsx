@@ -23,6 +23,7 @@ type Profil = {
   cv_url: string | null;
 };
 type AboutPhoto = { id: string; url: string; caption: string | null; ordre: number };
+type MerciConfig = { remerciements: string | null; image1_url: string | null; image1_label: string | null; image2_url: string | null; image2_label: string | null };
 type Collab = { id: string; nom: string; role: string | null; institution: string | null; photo: string | null; lien: string | null };
 
 const STATS = [
@@ -139,6 +140,7 @@ function APropos() {
   const [profil, setProfil]   = useState<Profil | null>(null);
   const [photos, setPhotos]   = useState<AboutPhoto[]>([]);
   const [collabs, setCollabs] = useState<Collab[]>([]);
+  const [merci, setMerci]     = useState<MerciConfig | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -146,10 +148,12 @@ function APropos() {
       supabase.from("profil").select("nom,titre,bio,photo_url,cv_url").single(),
       supabase.from("about_photos").select("id,url,caption,ordre").order("ordre", { ascending: true }),
       supabase.from("collaborateurs").select("id,nom,role,institution,photo,lien").eq("is_public", true).order("ordre", { ascending: true }),
-    ]).then(([profilRes, photosRes, collabsRes]) => {
+      supabase.from("merci_config").select("remerciements,image1_url,image1_label,image2_url,image2_label").single(),
+    ]).then(([profilRes, photosRes, collabsRes, merciRes]) => {
       if (profilRes.data)                                   setProfil(profilRes.data as Profil);
       if (!photosRes.error && photosRes.data)              setPhotos(photosRes.data as AboutPhoto[]);
       if (!collabsRes.error && collabsRes.data)            setCollabs(collabsRes.data as Collab[]);
+      if (!merciRes.error && merciRes.data)                setMerci(merciRes.data as MerciConfig);
       setLoading(false);
     });
   }, []);
@@ -331,6 +335,36 @@ function APropos() {
           </div>
         </div>
       </section>
+
+      {/* ── MERCI & PAGE DE GARDE (si renseigné depuis le dashboard) ── */}
+      {!loading && (merci?.image1_url || merci?.image2_url || merci?.remerciements) && (
+        <section className="border-b border-foreground/10 py-20 px-6">
+          <div className="max-w-5xl mx-auto">
+            {(merci?.image1_url || merci?.image2_url) && (
+              <div className={`grid gap-8 mb-14 ${merci?.image1_url && merci?.image2_url ? "grid-cols-1 md:grid-cols-2" : "max-w-sm"}`}>
+                {merci?.image1_url && (
+                  <div className="flex flex-col items-center gap-2">
+                    <img src={merci.image1_url} alt={merci.image1_label ?? ""} className="w-full object-contain border border-foreground/10" />
+                    {merci.image1_label && <p className="font-dm-sans text-[0.65rem] text-foreground/35">{merci.image1_label}</p>}
+                  </div>
+                )}
+                {merci?.image2_url && (
+                  <div className="flex flex-col items-center gap-2">
+                    <img src={merci.image2_url} alt={merci.image2_label ?? ""} className="w-full object-contain border border-foreground/10" />
+                    {merci.image2_label && <p className="font-dm-sans text-[0.65rem] text-foreground/35">{merci.image2_label}</p>}
+                  </div>
+                )}
+              </div>
+            )}
+            {merci?.remerciements && (
+              <div
+                className="font-dm-serif italic text-foreground/55 text-sm leading-relaxed max-w-xl [&_p]:mb-2 [&_p:last-child]:mb-0 [&_strong]:text-foreground/80 [&_strong]:not-italic"
+                dangerouslySetInnerHTML={{ __html: merci.remerciements }}
+              />
+            )}
+          </div>
+        </section>
+      )}
 
       {/* ── GALERIE (si photos ajoutées depuis le dashboard) ── */}
       {photos.length > 0 && (
