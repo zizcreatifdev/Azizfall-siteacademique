@@ -145,7 +145,7 @@ NOTIFY pgrst, 'reload schema';`}</pre>
               <label className="font-dm-sans text-[10px] uppercase tracking-wider text-foreground/40 mb-1 block">Rôle</label>
               <select value={form.role ?? ""} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value || null }))}
                 className="w-full rounded-sm border border-foreground/15 bg-background px-3 py-2 font-dm-sans text-sm text-foreground focus:border-primary focus:outline-none">
-                <option value="">— Non précisé</option>
+                <option value="">- Non précisé</option>
                 {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
               </select>
             </div>

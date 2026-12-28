@@ -154,7 +154,7 @@ export function TachesSection() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <p className="font-dm-sans text-xs text-foreground/40">
-          {filterStatut === "all" ? `${taches.length} tâche${taches.length !== 1 ? "s" : ""}` : `${filtered.length} — ${stat(filterStatut as Statut).label}`}
+          {filterStatut === "all" ? `${taches.length} tâche${taches.length !== 1 ? "s" : ""}` : `${filtered.length} - ${stat(filterStatut as Statut).label}`}
           {filterStatut !== "all" && <button onClick={() => setFilterStatut("all")} className="ml-2 text-primary hover:underline">Tout voir</button>}
         </p>
         <button onClick={() => setShowForm(true)}

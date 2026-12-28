@@ -8,7 +8,7 @@ type HeroImage = { id: string; url: string; alt: string | null; ordre: number | 
 
 const inputCls = "rounded-sm border border-foreground/10 bg-background px-3 py-2 font-dm-sans text-sm text-foreground placeholder:text-foreground/25 outline-none focus:border-primary transition-colors w-full";
 
-// Grille 3×3 — position CSS object-position
+// Grille 3×3 - position CSS object-position
 const FOCAL_GRID = [
   ["top left",    "top center",    "top right"],
   ["center left", "center center", "center right"],

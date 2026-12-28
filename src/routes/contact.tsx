@@ -7,8 +7,8 @@ import { Clock, Banknote, Loader2, Mail, MapPin, Timer } from "lucide-react";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — AAF" },
-      { name: "description", content: "Contactez Abdoul Aziz Fall — collaborations, recherche, rendez-vous." },
+      { title: "Contact - AAF" },
+      { name: "description", content: "Contactez Abdoul Aziz Fall - collaborations, recherche, rendez-vous." },
     ],
   }),
   component: Contact,
@@ -84,7 +84,7 @@ function Contact() {
         {/* Two-column layout */}
         <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-12 lg:gap-20">
 
-          {/* Left — Info */}
+          {/* Left - Info */}
           <div className="flex flex-col gap-8">
             <div>
               <p className="font-dm-sans text-[10px] uppercase tracking-widest text-foreground/30 mb-4">Informations</p>
@@ -125,14 +125,14 @@ function Contact() {
             <div>
               <p className="font-dm-sans text-[10px] uppercase tracking-widest text-foreground/30 mb-3">Je peux vous aider pour</p>
               <ul className="font-dm-sans text-sm text-foreground/50 space-y-1.5">
-                <li>— Collaborations de recherche</li>
-                <li>— Interventions & conférences</li>
-                <li>— Partenariats académiques</li>
+                <li>- Collaborations de recherche</li>
+                <li>- Interventions & conférences</li>
+                <li>- Partenariats académiques</li>
               </ul>
             </div>
           </div>
 
-          {/* Right — Form */}
+          {/* Right - Form */}
           <div>
             {/* Subject chips */}
             <div className="flex flex-wrap gap-2 mb-8">

@@ -82,7 +82,7 @@ export function AboutPhotosSection() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* SQL hint — masqué par défaut */}
+      {/* SQL hint - masqué par défaut */}
       <div className="rounded-sm border border-foreground/10 bg-foreground/[0.02]">
         <button
           onClick={() => setShowSql(!showSql)}
@@ -109,7 +109,7 @@ CREATE POLICY "Auth all about_photos"
 
       <div className="flex items-center justify-between">
         <p className="font-dm-sans text-xs text-foreground/40">
-          Photos de la section "Instants" — elles s'affichent dans l'ordre ci-dessous.
+          Photos de la section "Instants" - elles s'affichent dans l'ordre ci-dessous.
         </p>
         <label
           className={`cursor-pointer inline-flex items-center gap-2 rounded-sm bg-primary px-4 py-2 font-dm-sans text-xs font-semibold uppercase tracking-widest text-primary-foreground hover:opacity-90 transition-opacity ${uploading ? "opacity-50 pointer-events-none" : ""}`}
@@ -123,7 +123,7 @@ CREATE POLICY "Auth all about_photos"
       {photos.length === 0 && (
         <div className="rounded-sm border border-dashed border-foreground/15 p-10 text-center">
           <p className="font-dm-sans text-sm text-foreground/35">
-            Aucune photo — ajoutez-en une depuis le bouton ci-dessus.
+            Aucune photo - ajoutez-en une depuis le bouton ci-dessus.
           </p>
         </div>
       )}

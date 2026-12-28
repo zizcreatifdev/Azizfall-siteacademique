@@ -38,7 +38,7 @@ function Login() {
 
   return (
     <div className="min-h-screen bg-background flex">
-      {/* Panneau gauche — déco */}
+      {/* Panneau gauche - déco */}
       <div className="hidden lg:flex lg:w-1/2 relative bg-foreground overflow-hidden items-end p-16">
         {/* Grille décorative */}
         <div className="absolute inset-0 opacity-5" style={{ backgroundImage: "linear-gradient(var(--color-background) 1px, transparent 1px), linear-gradient(90deg, var(--color-background) 1px, transparent 1px)", backgroundSize: "48px 48px" }} />
@@ -58,7 +58,7 @@ function Login() {
         </div>
       </div>
 
-      {/* Panneau droit — formulaire */}
+      {/* Panneau droit - formulaire */}
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-12">
         {/* Logo mobile */}
         <div className="lg:hidden mb-10 text-center">
@@ -172,7 +172,7 @@ function Login() {
         </div>
 
         <p className="absolute bottom-6 font-dm-sans text-[10px] text-foreground/15 uppercase tracking-widest">
-          AAF — Espace privé
+          AAF - Espace privé
         </p>
       </div>
     </div>

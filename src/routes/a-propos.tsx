@@ -7,8 +7,8 @@ import { ExternalLink } from "lucide-react";
 export const Route = createFileRoute("/a-propos")({
   head: () => ({
     meta: [
-      { title: "À propos — AAF" },
-      { name: "description", content: "Abdoul Aziz Fall — Design graphique, enseignement et communication stratégique." },
+      { title: "À propos - AAF" },
+      { name: "description", content: "Abdoul Aziz Fall - Design graphique, enseignement et communication stratégique." },
     ],
   }),
   component: APropos,
@@ -36,34 +36,34 @@ const FORMATIONS = [
   {
     flag: "🇸🇳", annee: "2018",
     titre: "Licence en Infographie",
-    etab: "Université Gaston Berger — Saint-Louis",
+    etab: "Université Gaston Berger - Saint-Louis",
     note: "Là où la passion devient compétence. Et où naît celle pour la photographie.",
     badge: null, full: false,
   },
   {
     flag: "🇫🇷", annee: "2020",
-    titre: "Master 1 — Humanités Numériques",
+    titre: "Master 1 - Humanités Numériques",
     etab: "Université Polytechnique Haut de France",
     note: "Découvert par accident pendant le Covid. Une ouverture sur la recherche en design.",
     badge: null, full: false,
   },
   {
     flag: "🇨🇦", annee: "2024",
-    titre: "AEC — Photographie Commerciale",
-    etab: "Collège Marsan — Montréal",
-    note: "Interrompue en 2e session — débauché pour diriger la communication de la présidentielle sénégalaise 2024.",
+    titre: "AEC - Photographie Commerciale",
+    etab: "Collège Marsan - Montréal",
+    note: "Interrompue en 2e session - débauché pour diriger la communication de la présidentielle sénégalaise 2024.",
     badge: "Interrompue", full: false,
   },
   {
     flag: "🇸🇳", annee: "2025",
     titre: "Maîtrise en Art graphique et Numérique",
-    etab: "Sup'imax — Dakar",
+    etab: "Sup'imax - Dakar",
     note: "Mémoire sur le minimalisme et maximalisme dans le branding africain.",
     badge: null, full: false,
   },
   {
     flag: "🇨🇦", annee: "2026",
-    titre: "DESS — Édition Numérique",
+    titre: "DESS - Édition Numérique",
     etab: "Université de Montréal",
     note: "Design d'interaction et édition numérique. Le prochain chapitre.",
     badge: "En cours", full: true,
@@ -73,7 +73,7 @@ const FORMATIONS = [
 const ENSEIGNEMENTS = [
   {
     num: "01",
-    etab: "Université Gaston Berger — Saint-Louis",
+    etab: "Université Gaston Berger - Saint-Louis",
     periode: "2021 – 2023 · UFR CRAC, 4 départements",
     cours: "DAO · Webdesign · Conception de logo · Analyse & conception de supports · Montage vidéo · Logiciels multimédia",
   },
@@ -85,28 +85,28 @@ const ENSEIGNEMENTS = [
   },
   {
     num: "03",
-    etab: "Université Cheikh Anta Diop — ISFAD",
+    etab: "Université Cheikh Anta Diop - ISFAD",
     periode: "Depuis octobre 2024",
     cours: "DAO · Conception de logo",
   },
 ];
 
 const HYPOTHESES = [
-  "Le design maximaliste de Casamançaise fonctionne comme un système sémiotique — il encode identité culturelle et stratégie de différenciation en même temps.",
+  "Le design maximaliste de Casamançaise fonctionne comme un système sémiotique - il encode identité culturelle et stratégie de différenciation en même temps.",
   "L'hybridation minimalisme/maximalisme renforce la reconnaissance et la mémorisation de marque auprès des consommateurs sénégalais.",
-  "L'identité visuelle influence la perception d'origine géographique, d'authenticité et de naturalité — avant même la lecture du produit.",
+  "L'identité visuelle influence la perception d'origine géographique, d'authenticité et de naturalité - avant même la lecture du produit.",
 ];
 
 const MISSIONS = [
   {
     year: "2017 – 2024",
     title: "Campagnes électorales",
-    desc: "Législatives, présidentielle, locale — direction artistique, photo, stratégie digitale. Jusqu'à diriger la communication d'un candidat à la présidentielle 2024.",
+    desc: "Législatives, présidentielle, locale - direction artistique, photo, stratégie digitale. Jusqu'à diriger la communication d'un candidat à la présidentielle 2024.",
     bg: "24",
   },
   {
     year: "2026",
-    title: "Délégation du Sénégal — ONU Eau, Abu Dhabi",
+    title: "Délégation du Sénégal - ONU Eau, Abu Dhabi",
     desc: "Panel international, 18 intervenants (IFC, AMCOW, AquaFed, Commission européenne). Conception, rédaction et coordination du 2 au 9 décembre.",
     bg: "ONU",
   },
@@ -200,7 +200,7 @@ function APropos() {
             />
           ) : (
             <p className="font-dm-serif italic text-foreground/55 text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed mb-8 max-w-md">
-              Je travaille à l'intersection du design, de la recherche et de la communication stratégique. Pas l'un après l'autre — les trois en même temps.
+              Je travaille à l'intersection du design, de la recherche et de la communication stratégique. Pas l'un après l'autre - les trois en même temps.
             </p>
           )}
           <div className="flex flex-col gap-2.5">
@@ -242,10 +242,10 @@ function APropos() {
           </p>
           <div className="space-y-4">
             <p className="font-dm-sans text-sm text-foreground/45 leading-relaxed">
-              Formé à <strong className="text-foreground/70">Saint-Louis du Sénégal</strong>, passé par <strong className="text-foreground/70">la France</strong> pendant le Covid, puis installé à <strong className="text-foreground/70">Montréal</strong> pour une formation en photographie commerciale — interrompue quand on est venu me chercher pour diriger la communication d'une <strong className="text-foreground/70">campagne présidentielle</strong>.
+              Formé à <strong className="text-foreground/70">Saint-Louis du Sénégal</strong>, passé par <strong className="text-foreground/70">la France</strong> pendant le Covid, puis installé à <strong className="text-foreground/70">Montréal</strong> pour une formation en photographie commerciale - interrompue quand on est venu me chercher pour diriger la communication d'une <strong className="text-foreground/70">campagne présidentielle</strong>.
             </p>
             <p className="font-dm-sans text-sm text-foreground/45 leading-relaxed">
-              Depuis 2018, j'enseigne dans trois universités. Pas pour transmettre des recettes — pour ouvrir des façons de voir. En parallèle, je construis des systèmes de communication pour des institutions, des candidats, des ministères, des conférences onusiennes.
+              Depuis 2018, j'enseigne dans trois universités. Pas pour transmettre des recettes - pour ouvrir des façons de voir. En parallèle, je construis des systèmes de communication pour des institutions, des candidats, des ministères, des conférences onusiennes.
             </p>
             <p className="font-dm-sans text-sm text-foreground/70 leading-relaxed font-medium">
               Le fil conducteur : faire que les choses aient l'air de ce qu'elles sont vraiment.
@@ -314,7 +314,7 @@ function APropos() {
                 Less is More,<br />More is More
               </h3>
               <p className="font-dm-sans text-[0.68rem] text-foreground/35 uppercase tracking-[0.1em] mt-1">
-                Minimalisme & Maximalisme — Casamançaise Le Jus
+                Minimalisme & Maximalisme - Casamançaise Le Jus
               </p>
               <p className="font-dm-serif italic text-foreground/55 text-sm leading-relaxed mt-5">
                 « Comment le choix esthétique d'une marque sénégalaise construit-il son identité, sa crédibilité et l'ancrage territorial qu'elle revendique ? »

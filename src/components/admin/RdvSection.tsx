@@ -40,7 +40,7 @@ export function RdvSection() {
       <div className="rounded-sm border border-foreground/10 bg-foreground/[0.02] p-5">
         <div className="flex items-center gap-2 mb-2">
           <Calendar className="h-4 w-4 text-primary" />
-          <p className="font-dm-sans text-sm font-semibold text-foreground">Cal.com — Prise de rendez-vous</p>
+          <p className="font-dm-sans text-sm font-semibold text-foreground">Cal.com - Prise de rendez-vous</p>
         </div>
         <p className="font-dm-sans text-xs text-foreground/50 leading-relaxed">
           Cal.com gère vos disponibilités, envoie les emails de confirmation et rappels, et se synchronise avec votre calendrier. Créez votre compte sur{" "}
@@ -97,7 +97,7 @@ export function RdvSection() {
         </ol>
       </div>
 
-      {/* Migration SQL — masquée */}
+      {/* Migration SQL - masquée */}
       <div className="rounded-sm border border-foreground/8">
         <button
           onClick={() => setShowSql(s => !s)}

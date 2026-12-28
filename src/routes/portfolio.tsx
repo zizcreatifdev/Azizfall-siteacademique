@@ -7,7 +7,7 @@ import { ZoomIn, ExternalLink, X } from "lucide-react";
 export const Route = createFileRoute("/portfolio")({
   head: () => ({
     meta: [
-      { title: "Portfolio — AAF" },
+      { title: "Portfolio - AAF" },
       { name: "description", content: "Travaux de design graphique et créations d'Abdoul Aziz Fall." },
     ],
   }),

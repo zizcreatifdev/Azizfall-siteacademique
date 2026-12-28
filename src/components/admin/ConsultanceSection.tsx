@@ -186,7 +186,7 @@ export function ConsultanceSection() {
                   required
                   value={form.titre}
                   onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))}
-                  placeholder="Ex : Délégation Sénégal — Conférence ONU Eau, Abu Dhabi"
+                  placeholder="Ex : Délégation Sénégal - Conférence ONU Eau, Abu Dhabi"
                 />
               </div>
               <div>

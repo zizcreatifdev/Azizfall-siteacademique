@@ -59,7 +59,7 @@ export function AProposSection() {
     const payload = { nom: form.nom || null, titre: form.titre || null, institution: form.institution || null, bio: form.bio || null, email: form.email || null, photo_url: form.photo_url || null, cv_url: form.cv_url || null };
     if (profil) {
       const { error } = await supabase.from("profil").update(payload).eq("id", profil.id);
-      if (error) toast.error("Erreur : " + error.message + (error.details ? ` — ${error.details}` : ""));
+      if (error) toast.error("Erreur : " + error.message + (error.details ? ` - ${error.details}` : ""));
       else toast.success("Profil mis à jour");
     } else {
       const { data, error } = await supabase.from("profil").insert(payload).select().single();
@@ -83,7 +83,7 @@ export function AProposSection() {
       if (error) toast.error("Upload OK mais erreur sauvegarde : " + error.message);
       else toast.success("Photo de profil enregistrée");
     } else {
-      toast.success("Photo uploadée — enregistre le profil pour sauvegarder");
+      toast.success("Photo uploadée - enregistre le profil pour sauvegarder");
     }
     setUploadingPhoto(false);
     if (photoRef.current) photoRef.current.value = "";
@@ -167,7 +167,7 @@ export function AProposSection() {
                 <input ref={photoRef} type="file" accept="image/*" className="hidden" onChange={uploadProfilePhoto} />
               </label>
             </div>
-            <p className="font-dm-sans text-[10px] text-foreground/25 mt-0.5">Hero de la page À propos — portrait recommandé</p>
+            <p className="font-dm-sans text-[10px] text-foreground/25 mt-0.5">Hero de la page À propos - portrait recommandé</p>
             {form.photo_url && (
               <img src={form.photo_url} alt="Aperçu" className="mt-2 w-20 h-20 object-cover rounded-sm border border-foreground/10" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
             )}
@@ -179,7 +179,7 @@ export function AProposSection() {
           </div>
           <div>
             <label className="block mb-1 font-dm-sans text-xs text-foreground/50 uppercase tracking-widest">Biographie</label>
-            <p className="font-dm-sans text-[10px] text-foreground/25 mb-1.5">Texte affiché en italique sous ton nom dans le hero — reste court (2-3 phrases)</p>
+            <p className="font-dm-sans text-[10px] text-foreground/25 mb-1.5">Texte affiché en italique sous ton nom dans le hero - reste court (2-3 phrases)</p>
             <Suspense fallback={<Skeleton className="h-40 rounded-sm" />}>
               <RichTextEditor content={form.bio} onChange={(html) => setForm({ ...form, bio: html })} />
             </Suspense>

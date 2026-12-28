@@ -6,7 +6,7 @@ import { ArrowRight, X, ChevronLeft, ChevronRight } from "lucide-react";
 export const Route = createFileRoute("/consultance")({
   head: () => ({
     meta: [
-      { title: "Consultance — Abdoul Aziz Fall" },
+      { title: "Consultance - Abdoul Aziz Fall" },
       { name: "description", content: "Missions de communication stratégique, conseil et événements institutionnels." },
     ],
   }),

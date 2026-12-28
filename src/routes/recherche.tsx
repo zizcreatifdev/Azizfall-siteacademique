@@ -8,7 +8,7 @@ import { sanitizeHtml } from "@/lib/utils";
 export const Route = createFileRoute("/recherche")({
   head: () => ({
     meta: [
-      { title: "Recherche — AAF" },
+      { title: "Recherche - AAF" },
       { name: "description", content: "Publications, articles et projets de recherche en design graphique." },
     ],
   }),

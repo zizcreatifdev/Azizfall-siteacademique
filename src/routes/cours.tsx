@@ -8,7 +8,7 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/cours")({
   head: () => ({
     meta: [
-      { title: "Cours — AAF" },
+      { title: "Cours - AAF" },
       { name: "description", content: "Ressources pédagogiques et supports de cours." },
     ],
   }),

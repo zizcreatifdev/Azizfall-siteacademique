@@ -263,7 +263,7 @@ function ContactsTab({ onSqlError }: { onSqlError: () => void }) {
                   <p className="font-dm-sans text-sm font-medium text-foreground truncate">
                     {[c.prenom, c.nom].filter(Boolean).join(" ")}
                   </p>
-                  <p className="font-dm-sans text-[11px] text-foreground/40 truncate">{c.email ?? c.organisation ?? "—"}</p>
+                  <p className="font-dm-sans text-[11px] text-foreground/40 truncate">{c.email ?? c.organisation ?? "-"}</p>
                 </div>
                 <div className="flex flex-col items-end gap-1 shrink-0">
                   <span className={`rounded-sm px-1.5 py-0.5 font-dm-sans text-[9px] font-semibold uppercase ${si.color}`}>{si.label}</span>
@@ -669,7 +669,7 @@ function PipelineModal({ item, contacts, onClose, onSaved }: {
           </div>
           <select className={inputCls} value={form.contact_id} onChange={(e) => setForm({ ...form, contact_id: e.target.value })}>
             <option value="">Associer à un contact (optionnel)</option>
-            {contacts.map((c) => <option key={c.id} value={c.id}>{[c.prenom, c.nom].filter(Boolean).join(" ")} {c.email ? `— ${c.email}` : ""}</option>)}
+            {contacts.map((c) => <option key={c.id} value={c.id}>{[c.prenom, c.nom].filter(Boolean).join(" ")} {c.email ? `- ${c.email}` : ""}</option>)}
           </select>
           <input type="date" className={inputCls} value={form.date_echeance} onChange={(e) => setForm({ ...form, date_echeance: e.target.value })} />
           <textarea className={`${inputCls} resize-none`} rows={3} placeholder="Notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
@@ -731,7 +731,7 @@ function ImportTab({ onSqlError }: { onSqlError: () => void }) {
         </div>
         <div className="flex items-center gap-2 rounded-sm bg-green-500/10 border border-green-500/20 px-3 py-2.5">
           <div className="h-2 w-2 rounded-full bg-green-400 animate-pulse shrink-0" />
-          <p className="font-dm-sans text-xs text-green-400">Les triggers s'activent dès que le SQL est exécuté — aucune action supplémentaire requise</p>
+          <p className="font-dm-sans text-xs text-green-400">Les triggers s'activent dès que le SQL est exécuté - aucune action supplémentaire requise</p>
         </div>
       </div>
 

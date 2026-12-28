@@ -8,7 +8,7 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/recrutement")({
   head: () => ({
     meta: [
-      { title: "Recrutement — AAF" },
+      { title: "Recrutement - AAF" },
       { name: "description", content: "Offres de collaboration et postes ouverts au sein de l'équipe AAF." },
     ],
   }),
@@ -54,7 +54,7 @@ function PosteCard({ p }: { p: Poste }) {
               {(p.date_debut || p.date_fin) && (
                 <span className="inline-flex items-center gap-1.5 font-dm-sans text-sm text-foreground/50">
                   <CalendarDays className="h-3.5 w-3.5 text-primary" />
-                  {p.date_debut ? new Date(p.date_debut).toLocaleDateString("fr-FR", { month: "short", year: "numeric" }) : "—"}
+                  {p.date_debut ? new Date(p.date_debut).toLocaleDateString("fr-FR", { month: "short", year: "numeric" }) : "-"}
                   {p.date_fin ? ` → ${new Date(p.date_fin).toLocaleDateString("fr-FR", { month: "short", year: "numeric" })}` : ""}
                 </span>
               )}

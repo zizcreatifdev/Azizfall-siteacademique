@@ -6,7 +6,7 @@ import { MapPin, Clock, ExternalLink, Calendar } from "lucide-react";
 export const Route = createFileRoute("/agenda")({
   head: () => ({
     meta: [
-      { title: "Agenda — AAF" },
+      { title: "Agenda - AAF" },
       { name: "description", content: "Conférences, ateliers, expositions et événements d'Abdoul Aziz Fall." },
     ],
   }),

@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/rendez-vous")({
   head: () => ({
     meta: [
-      { title: "Rendez-vous — AAF" },
+      { title: "Rendez-vous - AAF" },
       { name: "description", content: "Prendre un rendez-vous avec Abdoul Aziz Fall." },
     ],
   }),

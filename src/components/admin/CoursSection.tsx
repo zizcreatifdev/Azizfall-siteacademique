@@ -253,7 +253,7 @@ function ModulesTab({ onSqlError }: { onSqlError: () => void }) {
                                 {f.taille_bytes && <span className="font-dm-sans text-[10px] text-foreground/30">{formatBytes(f.taille_bytes)}</span>}
                                 {f.type === "support_cours" && (
                                   <span className={`font-dm-sans text-[10px] font-semibold ${statut === "active" ? "text-green-400" : statut === "expired" ? "text-red-400" : "text-foreground/30"}`}>
-                                    {statut === "active" ? `Actif — ${remainingHours(f)}h restantes` : statut === "expired" ? "Expiré" : "Verrouillé"}
+                                    {statut === "active" ? `Actif - ${remainingHours(f)}h restantes` : statut === "expired" ? "Expiré" : "Verrouillé"}
                                   </span>
                                 )}
                               </div>
@@ -462,7 +462,7 @@ function ListesTab({ onSqlError }: { onSqlError: () => void }) {
               ) : etudiants.map((e) => (
                 <div key={e.id} className="flex items-center gap-2 px-4 py-2 hover:bg-foreground/3 group">
                   <span className="font-mono text-xs text-primary shrink-0">{e.numero_p}</span>
-                  <span className="flex-1 font-dm-sans text-xs text-foreground/60 truncate">{e.nom ?? "—"}</span>
+                  <span className="flex-1 font-dm-sans text-xs text-foreground/60 truncate">{e.nom ?? "-"}</span>
                   <button onClick={() => del(e.id)} className="opacity-0 group-hover:opacity-100 text-foreground/20 hover:text-red-400 transition-all">
                     <X className="h-3 w-3" />
                   </button>
@@ -516,12 +516,12 @@ function TelechargTab({ onSqlError }: { onSqlError: () => void }) {
             <tbody>
               {data.map((t, i) => (
                 <tr key={t.id} className={`border-t border-foreground/5 ${i % 2 === 0 ? "" : "bg-foreground/[0.01]"}`}>
-                  <td className="px-3 py-2.5 font-dm-sans text-xs text-foreground/70 truncate max-w-[140px]">{fichiers[t.cours_fichier_id] ?? "—"}</td>
-                  <td className="px-3 py-2.5 font-dm-sans text-xs text-foreground">{[t.nom, t.prenom].filter(Boolean).join(" ") || "—"}</td>
-                  <td className="px-3 py-2.5 font-dm-sans text-xs text-foreground/60">{t.email ?? "—"}</td>
-                  <td className="px-3 py-2.5 font-dm-sans text-xs text-foreground/60 truncate max-w-[120px]">{t.universite ?? "—"}</td>
-                  <td className="px-3 py-2.5 font-dm-sans text-xs text-foreground/60">{t.niveau ?? "—"}</td>
-                  <td className="px-3 py-2.5 font-mono text-xs text-primary">{t.numero_p ?? "—"}</td>
+                  <td className="px-3 py-2.5 font-dm-sans text-xs text-foreground/70 truncate max-w-[140px]">{fichiers[t.cours_fichier_id] ?? "-"}</td>
+                  <td className="px-3 py-2.5 font-dm-sans text-xs text-foreground">{[t.nom, t.prenom].filter(Boolean).join(" ") || "-"}</td>
+                  <td className="px-3 py-2.5 font-dm-sans text-xs text-foreground/60">{t.email ?? "-"}</td>
+                  <td className="px-3 py-2.5 font-dm-sans text-xs text-foreground/60 truncate max-w-[120px]">{t.universite ?? "-"}</td>
+                  <td className="px-3 py-2.5 font-dm-sans text-xs text-foreground/60">{t.niveau ?? "-"}</td>
+                  <td className="px-3 py-2.5 font-mono text-xs text-primary">{t.numero_p ?? "-"}</td>
                   <td className="px-3 py-2.5">
                     <span className={`rounded-sm px-1.5 py-0.5 font-dm-sans text-[10px] font-semibold uppercase ${t.type_acces === "ugb" ? "bg-blue-500/15 text-blue-400" : "bg-foreground/8 text-foreground/40"}`}>
                       {t.type_acces === "ugb" ? "UGB" : "Externe"}

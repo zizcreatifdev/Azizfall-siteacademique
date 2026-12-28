@@ -6,7 +6,7 @@ import { Clock, Banknote, ArrowRight, MapPin, Calendar, Globe } from "lucide-rea
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Abdoul Aziz Fall — Design graphique & Recherche" },
+      { title: "Abdoul Aziz Fall - Design graphique & Recherche" },
       { name: "description", content: "Portfolio académique, recherche en design graphique et conseil." },
     ],
   }),

@@ -52,7 +52,7 @@ const LIEUX_FIXES = ["Dakar", "Saint-Louis", "En ligne"];
 
 function parseLieu(lieu: string | null): { type: string; precision: string } {
   if (!lieu) return { type: "", precision: "" };
-  if (lieu.startsWith("Étranger — ")) return { type: "etranger", precision: lieu.slice(11) };
+  if (lieu.startsWith("Étranger - ")) return { type: "etranger", precision: lieu.slice(11) };
   if (lieu === "Étranger") return { type: "etranger", precision: "" };
   if (LIEUX_FIXES.includes(lieu)) return { type: lieu, precision: "" };
   return { type: "etranger", precision: lieu };
@@ -60,7 +60,7 @@ function parseLieu(lieu: string | null): { type: string; precision: string } {
 
 function composeLieu(type: string, precision: string): string | null {
   if (!type) return null;
-  if (type === "etranger") return precision ? `Étranger — ${precision}` : "Étranger";
+  if (type === "etranger") return precision ? `Étranger - ${precision}` : "Étranger";
   return type;
 }
 
@@ -264,7 +264,7 @@ NOTIFY pgrst, 'reload schema';`}</pre>
               <label className="font-dm-sans text-[10px] uppercase tracking-wider text-foreground/40 mb-1 block">Lieu</label>
               <select value={lieuType} onChange={(e) => { setLieuType(e.target.value); if (e.target.value !== "etranger") setLieuPrecision(""); }}
                 className="w-full rounded-sm border border-foreground/15 bg-background px-3 py-2 font-dm-sans text-sm text-foreground focus:border-primary focus:outline-none">
-                <option value="">— Non précisé</option>
+                <option value="">- Non précisé</option>
                 <option value="Dakar">Dakar</option>
                 <option value="Saint-Louis">Saint-Louis</option>
                 <option value="En ligne">En ligne</option>
@@ -300,7 +300,7 @@ NOTIFY pgrst, 'reload schema';`}</pre>
               <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform ${form.is_public ? "translate-x-4" : "translate-x-0"}`} />
             </button>
             <span className="font-dm-sans text-xs text-foreground/60">
-              {form.is_public ? "Visible sur le site public" : "Privé — non visible publiquement"}
+              {form.is_public ? "Visible sur le site public" : "Privé - non visible publiquement"}
             </span>
           </div>
 
@@ -361,7 +361,7 @@ NOTIFY pgrst, 'reload schema';`}</pre>
                   {e.lien && <a href={e.lien} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-dm-sans text-[10px] text-primary hover:underline"><ExternalLink className="h-2.5 w-2.5" />Lien</a>}
                 </div>
               </div>
-              {/* Actions — visibles au hover */}
+              {/* Actions - visibles au hover */}
               <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                 <button onClick={() => openEdit(e)} title="Modifier"
                   className="rounded-sm p-2 text-foreground/40 hover:bg-foreground/8 hover:text-foreground transition-colors">

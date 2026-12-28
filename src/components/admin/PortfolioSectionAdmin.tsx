@@ -75,7 +75,7 @@ export function PortfolioSectionAdmin() {
                 <img src={item.image_url} alt={item.titre} className="w-full aspect-video object-cover" />
               ) : (
                 <div className="w-full aspect-video bg-foreground/5 flex items-center justify-center">
-                  <span className="font-dm-sans text-xs text-foreground/20">{item.categorie ?? "—"}</span>
+                  <span className="font-dm-sans text-xs text-foreground/20">{item.categorie ?? "-"}</span>
                 </div>
               )}
               <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 p-3">
