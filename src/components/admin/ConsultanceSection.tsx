@@ -111,27 +111,6 @@ export function ConsultanceSection() {
         </button>
       </div>
 
-      {/* Migration SQL */}
-      <div className="mb-6 rounded-sm border border-primary/20 bg-primary/5 p-4">
-        <p className="font-dm-sans text-xs font-semibold text-primary mb-2">
-          Migration SQL requise — à exécuter dans Supabase → SQL Editor
-        </p>
-        <pre className="font-mono text-[10px] text-foreground/55 overflow-x-auto whitespace-pre-wrap leading-relaxed">
-{`CREATE TABLE IF NOT EXISTS public.consultances (
-  id          UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  titre       TEXT NOT NULL,
-  description TEXT,
-  photo_url   TEXT,
-  ordre       INTEGER DEFAULT 0,
-  visible     BOOLEAN DEFAULT true,
-  created_at  TIMESTAMPTZ DEFAULT now()
-);
-ALTER TABLE public.consultances ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public read"  ON public.consultances FOR SELECT USING (visible = true);
-CREATE POLICY "Auth all"     ON public.consultances FOR ALL    USING (auth.role() = 'authenticated');`}
-        </pre>
-      </div>
-
       {items.length === 0 ? (
         <div className="rounded-sm border border-dashed border-foreground/15 p-12 text-center">
           <p className="font-dm-serif text-xl text-foreground/40">Aucune mission</p>
