@@ -147,69 +147,102 @@ function MerciCarousel({ merci }: { merci: MerciConfig }) {
   const next = () => setIdx((i) => (i + 1) % slides.length);
 
   return (
-    <section className="border-b border-foreground/10 py-20 px-6">
-      <div className="max-w-3xl mx-auto">
+    <section className="border-b border-foreground/10 py-24 px-6">
+      <div className="max-w-5xl mx-auto">
+
+        {/* En-tete editorial */}
+        <div className="mb-16 flex items-end gap-8">
+          <span className="font-bebas text-[5rem] md:text-[8rem] leading-none text-foreground/[0.06] select-none tracking-wider">
+            MERCI
+          </span>
+          <div className="pb-3 flex flex-col gap-1">
+            <span className="font-dm-sans text-[0.6rem] uppercase tracking-[0.25em] text-primary">
+              Remerciements & Soutenance
+            </span>
+            <div className="w-12 h-px bg-primary/40" />
+          </div>
+        </div>
+
+        {/* Carousel */}
         {slides.length > 0 && (
           <div className="relative">
-            <div className="overflow-hidden border border-foreground/10">
-              <div
-                className="flex transition-transform duration-500 ease-in-out"
-                style={{ transform: `translateX(-${idx * 100}%)` }}
-              >
-                {slides.map((s, i) => (
-                  <div key={i} className="min-w-full flex flex-col items-center">
-                    <img
-                      src={s.url}
-                      alt={s.label ?? ""}
-                      className="w-full max-h-[70vh] object-contain bg-foreground/[0.02]"
-                    />
-                  </div>
-                ))}
-              </div>
+            {/* Images en fondu */}
+            <div className="relative overflow-hidden">
+              {slides.map((s, i) => (
+                <div
+                  key={i}
+                  style={{ opacity: i === idx ? 1 : 0, position: i === idx ? "relative" : "absolute", inset: 0, transition: "opacity 0.6s ease" }}
+                >
+                  <img
+                    src={s.url}
+                    alt={s.label ?? ""}
+                    className="w-full object-contain max-h-[62vh]"
+                    style={{ display: "block" }}
+                  />
+                </div>
+              ))}
             </div>
 
-            {slides.length > 1 && (
-              <>
-                <button
-                  onClick={prev}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 p-2 bg-background/80 border border-foreground/10 text-foreground/40 hover:text-primary hover:border-primary transition-colors"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  onClick={next}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-background/80 border border-foreground/10 text-foreground/40 hover:text-primary hover:border-primary transition-colors"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </>
-            )}
-
-            <div className="mt-4 flex flex-col items-center gap-3">
-              {slides[idx]?.label && (
-                <p className="font-dm-sans text-[0.65rem] text-foreground/35">{slides[idx].label}</p>
-              )}
+            {/* Barre de navigation */}
+            <div className="mt-6 flex items-center gap-6">
               {slides.length > 1 && (
-                <div className="flex gap-2">
-                  {slides.map((_, i) => (
-                    <button
-                      key={i}
-                      onClick={() => setIdx(i)}
-                      className={`w-1.5 h-1.5 rounded-full transition-colors ${i === idx ? "bg-primary" : "bg-foreground/20"}`}
-                    />
-                  ))}
-                </div>
+                <>
+                  <button
+                    onClick={prev}
+                    className="group flex items-center gap-2 font-dm-sans text-[0.6rem] uppercase tracking-widest text-foreground/30 hover:text-primary transition-colors"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+                    Prev
+                  </button>
+
+                  <div className="flex-1 flex gap-1">
+                    {slides.map((_, i) => (
+                      <button
+                        key={i}
+                        onClick={() => setIdx(i)}
+                        className={`h-px flex-1 transition-colors duration-300 ${i === idx ? "bg-primary" : "bg-foreground/15 hover:bg-foreground/30"}`}
+                      />
+                    ))}
+                  </div>
+
+                  <span className="font-dm-sans text-[0.6rem] tabular-nums text-foreground/25 tracking-widest">
+                    0{idx + 1} / 0{slides.length}
+                  </span>
+
+                  <button
+                    onClick={next}
+                    className="group flex items-center gap-2 font-dm-sans text-[0.6rem] uppercase tracking-widest text-foreground/30 hover:text-primary transition-colors"
+                  >
+                    Next
+                    <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </button>
+                </>
+              )}
+
+              {slides[idx]?.label && (
+                <p className="ml-auto font-dm-sans text-[0.6rem] uppercase tracking-widest text-foreground/25">
+                  {slides[idx].label}
+                </p>
               )}
             </div>
           </div>
         )}
 
+        {/* Remerciements */}
         {merci.remerciements && (
-          <div
-            className="mt-10 font-dm-serif italic text-foreground/55 text-sm leading-relaxed max-w-xl mx-auto text-center [&_p]:mb-2 [&_p:last-child]:mb-0 [&_strong]:text-foreground/80 [&_strong]:not-italic"
-            dangerouslySetInnerHTML={{ __html: merci.remerciements }}
-          />
+          <div className="mt-16 grid md:grid-cols-[1fr_2fr] gap-10 items-start border-t border-foreground/5 pt-14">
+            <div>
+              <span className="font-dm-sans text-[0.6rem] uppercase tracking-[0.25em] text-foreground/25">
+                Note de l'auteur
+              </span>
+            </div>
+            <div
+              className="font-dm-serif italic text-foreground/55 text-base leading-relaxed [&_p]:mb-3 [&_p:last-child]:mb-0 [&_strong]:text-foreground/80 [&_strong]:not-italic [&_strong]:font-semibold"
+              dangerouslySetInnerHTML={{ __html: merci.remerciements }}
+            />
+          </div>
         )}
+
       </div>
     </section>
   );
