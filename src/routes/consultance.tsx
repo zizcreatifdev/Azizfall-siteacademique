@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, X, ChevronLeft, ChevronRight } from "lucide-react";
 
 export const Route = createFileRoute("/consultance")({
   head: () => ({
@@ -20,9 +20,108 @@ type Consultance = {
   photo_url: string | null;
 };
 
+function Modal({ items, index, onClose, onPrev, onNext }: {
+  items: Consultance[];
+  index: number;
+  onClose: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+}) {
+  const c = items[index];
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft") onPrev();
+      if (e.key === "ArrowRight") onNext();
+    };
+    window.addEventListener("keydown", handler);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", handler);
+      document.body.style.overflow = "";
+    };
+  }, [onClose, onPrev, onNext]);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      {/* Backdrop */}
+      <div className="absolute inset-0 bg-black/85 backdrop-blur-sm" />
+
+      {/* Panel */}
+      <div
+        className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-sm bg-background border border-foreground/10 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Image */}
+        {c.photo_url ? (
+          <div className="relative h-72 sm:h-80 overflow-hidden bg-black">
+            <img
+              src={c.photo_url}
+              alt={c.titre}
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+          </div>
+        ) : (
+          <div className="h-32 bg-foreground/[0.03] flex items-center justify-center border-b border-foreground/10">
+            <span className="font-bebas text-5xl tracking-widest text-foreground/10">AAF</span>
+          </div>
+        )}
+
+        {/* Close */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 rounded-full bg-black/50 p-2 text-white hover:bg-black/70 transition-colors"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        {/* Content */}
+        <div className="p-7">
+          <span className="font-dm-sans text-[10px] uppercase tracking-[0.3em] text-primary">
+            Mission {index + 1} / {items.length}
+          </span>
+          <h2 className="mt-2 font-dm-serif text-2xl text-foreground leading-snug">{c.titre}</h2>
+          {c.description && (
+            <p className="mt-4 font-dm-sans text-sm text-foreground/60 leading-relaxed whitespace-pre-line">
+              {c.description}
+            </p>
+          )}
+        </div>
+
+        {/* Navigation */}
+        {items.length > 1 && (
+          <div className="flex border-t border-foreground/10">
+            <button
+              onClick={onPrev}
+              disabled={index === 0}
+              className="flex-1 flex items-center justify-center gap-2 py-4 font-dm-sans text-xs font-semibold uppercase tracking-widest text-foreground/40 hover:text-foreground hover:bg-foreground/[0.03] disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+            >
+              <ChevronLeft className="h-4 w-4" /> Précédent
+            </button>
+            <div className="w-px bg-foreground/10" />
+            <button
+              onClick={onNext}
+              disabled={index === items.length - 1}
+              className="flex-1 flex items-center justify-center gap-2 py-4 font-dm-sans text-xs font-semibold uppercase tracking-widest text-foreground/40 hover:text-foreground hover:bg-foreground/[0.03] disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+            >
+              Suivant <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function ConsultancePage() {
   const [items, setItems] = useState<Consultance[]>([]);
   const [loading, setLoading] = useState(true);
+  const [modalIndex, setModalIndex] = useState<number | null>(null);
 
   useEffect(() => {
     supabase
@@ -35,6 +134,10 @@ function ConsultancePage() {
         setLoading(false);
       });
   }, []);
+
+  const closeModal = useCallback(() => setModalIndex(null), []);
+  const prevModal = useCallback(() => setModalIndex((i) => (i !== null && i > 0 ? i - 1 : i)), []);
+  const nextModal = useCallback(() => setModalIndex((i) => (i !== null && i < items.length - 1 ? i + 1 : i)), [items.length]);
 
   return (
     <div className="min-h-screen bg-background pt-16">
@@ -82,10 +185,11 @@ function ConsultancePage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {items.map((c) => (
-                <div
+              {items.map((c, i) => (
+                <button
                   key={c.id}
-                  className="group rounded-sm border border-foreground/10 overflow-hidden hover:border-foreground/25 transition-colors"
+                  onClick={() => setModalIndex(i)}
+                  className="group text-left rounded-sm border border-foreground/10 overflow-hidden hover:border-primary/40 transition-colors cursor-pointer"
                 >
                   {c.photo_url ? (
                     <div className="relative h-52 overflow-hidden bg-black">
@@ -95,6 +199,9 @@ function ConsultancePage() {
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                      <span className="absolute bottom-3 right-3 font-dm-sans text-[10px] uppercase tracking-widest text-white/60 bg-black/40 px-2 py-1 rounded-sm">
+                        Voir la mission
+                      </span>
                     </div>
                   ) : (
                     <div className="h-52 bg-foreground/[0.03] flex items-center justify-center border-b border-foreground/10">
@@ -102,14 +209,14 @@ function ConsultancePage() {
                     </div>
                   )}
                   <div className="p-5">
-                    <h2 className="font-dm-serif text-lg text-foreground leading-snug">{c.titre}</h2>
+                    <h2 className="font-dm-serif text-lg text-foreground leading-snug group-hover:text-primary transition-colors">{c.titre}</h2>
                     {c.description && (
-                      <p className="mt-2 font-dm-sans text-sm text-foreground/50 leading-relaxed line-clamp-3">
+                      <p className="mt-2 font-dm-sans text-sm text-foreground/50 leading-relaxed line-clamp-2">
                         {c.description}
                       </p>
                     )}
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           )}
@@ -135,6 +242,17 @@ function ConsultancePage() {
           </Link>
         </div>
       </section>
+
+      {/* Modal */}
+      {modalIndex !== null && (
+        <Modal
+          items={items}
+          index={modalIndex}
+          onClose={closeModal}
+          onPrev={prevModal}
+          onNext={nextModal}
+        />
+      )}
 
     </div>
   );
