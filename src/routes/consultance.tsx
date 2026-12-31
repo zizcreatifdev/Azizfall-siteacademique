@@ -33,6 +33,10 @@ function youtubeEmbedUrl(url: string): string | null {
   }
 }
 
+function isDirectVideo(url: string): boolean {
+  return !url.includes("youtube") && !url.includes("youtu.be");
+}
+
 function Modal({ items, index, onClose, onPrev, onNext }: {
   items: Consultance[];
   index: number;
@@ -69,14 +73,24 @@ function Modal({ items, index, onClose, onPrev, onNext }: {
         className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-sm bg-background border border-foreground/10 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Image */}
-        {c.photo_url ? (
-          <div className="relative h-72 sm:h-80 overflow-hidden bg-black">
-            <img
-              src={c.photo_url}
-              alt={c.titre}
-              className="h-full w-full object-cover"
+        {/* Video directe (teaser autoplay) ou image */}
+        {c.video_url && isDirectVideo(c.video_url) ? (
+          <div className="relative overflow-hidden bg-black">
+            <video
+              src={c.video_url}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="w-full max-h-80 object-cover"
             />
+            {c.photo_url && (
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+            )}
+          </div>
+        ) : c.photo_url ? (
+          <div className="relative h-72 sm:h-80 overflow-hidden bg-black">
+            <img src={c.photo_url} alt={c.titre} className="h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
           </div>
         ) : (
@@ -93,8 +107,8 @@ function Modal({ items, index, onClose, onPrev, onNext }: {
           <X className="h-4 w-4" />
         </button>
 
-        {/* Video embed */}
-        {c.video_url && youtubeEmbedUrl(c.video_url) && (
+        {/* YouTube embed */}
+        {c.video_url && !isDirectVideo(c.video_url) && youtubeEmbedUrl(c.video_url) && (
           <div className="relative w-full" style={{ paddingBottom: "56.25%" }}>
             <iframe
               src={youtubeEmbedUrl(c.video_url)!}

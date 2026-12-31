@@ -35,7 +35,9 @@ export function ConsultanceSection() {
   const [editId, setEditId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLInputElement>(null);
 
   async function fetchAll() {
     const { data } = await supabase
@@ -54,18 +56,35 @@ export function ConsultanceSection() {
     setModal(true);
   }
 
+  function sanitize(name: string) {
+    return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9._-]/g, "-").replace(/-+/g, "-");
+  }
+
   async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
-    const ext = file.name.split(".").pop();
-    const path = `consultances/${Date.now()}.${ext}`;
+    const path = `consultances/${Date.now()}-${sanitize(file.name)}`;
     const { error } = await supabase.storage.from("images").upload(path, file);
-    if (error) { toast.error("Erreur upload"); setUploading(false); return; }
+    if (error) { toast.error("Erreur upload : " + error.message); setUploading(false); return; }
     const { data: { publicUrl } } = supabase.storage.from("images").getPublicUrl(path);
     setForm((f) => ({ ...f, photo_url: publicUrl }));
     setUploading(false);
     toast.success("Photo uploadée");
+  }
+
+  async function handleVideoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingVideo(true);
+    const path = `consultances/video-${Date.now()}-${sanitize(file.name)}`;
+    const { error } = await supabase.storage.from("images").upload(path, file, { contentType: file.type });
+    if (error) { toast.error("Erreur upload vidéo : " + error.message); setUploadingVideo(false); return; }
+    const { data: { publicUrl } } = supabase.storage.from("images").getPublicUrl(path);
+    setForm((f) => ({ ...f, video_url: publicUrl }));
+    setUploadingVideo(false);
+    toast.success("Vidéo uploadée");
   }
 
   async function save(e: React.FormEvent) {
@@ -203,14 +222,29 @@ export function ConsultanceSection() {
               </div>
               <div>
                 <label className="font-dm-sans text-xs uppercase tracking-wider text-foreground/40 block mb-1.5">
-                  Lien vidéo YouTube (optionnel)
+                  Vidéo (teaser fichier ou lien YouTube)
                 </label>
-                <input
-                  className={inputCls}
-                  value={form.video_url ?? ""}
-                  onChange={(e) => setForm((f) => ({ ...f, video_url: e.target.value || null }))}
-                  placeholder="https://www.youtube.com/watch?v=... ou https://youtu.be/..."
-                />
+                {form.video_url && !form.video_url.includes("youtube") && !form.video_url.includes("youtu.be") && (
+                  <video src={form.video_url} className="w-full rounded-sm mb-2 max-h-32 object-cover" muted />
+                )}
+                <div className="flex flex-col gap-2">
+                  <input ref={videoRef} type="file" accept="video/*" className="hidden" onChange={handleVideoUpload} />
+                  <button
+                    type="button"
+                    onClick={() => videoRef.current?.click()}
+                    disabled={uploadingVideo}
+                    className="inline-flex items-center gap-2 rounded-sm border border-foreground/15 px-4 py-2 font-dm-sans text-xs text-foreground/50 hover:border-foreground/30 hover:text-foreground transition-colors disabled:opacity-50"
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    {uploadingVideo ? "Upload en cours..." : form.video_url && !form.video_url.includes("youtube") ? "Changer le teaser" : "Uploader un teaser vidéo"}
+                  </button>
+                  <input
+                    className={inputCls}
+                    value={form.video_url?.includes("youtube") || form.video_url?.includes("youtu.be") ? form.video_url : ""}
+                    onChange={(e) => setForm((f) => ({ ...f, video_url: e.target.value || null }))}
+                    placeholder="Ou lien YouTube https://youtu.be/..."
+                  />
+                </div>
               </div>
               <div>
                 <label className="font-dm-sans text-xs uppercase tracking-wider text-foreground/40 block mb-1.5">
