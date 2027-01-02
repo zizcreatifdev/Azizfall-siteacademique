@@ -24,7 +24,7 @@ function Login() {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) setError("Email ou mot de passe incorrect.");
-    else navigate({ to: "/admin/dashboard", search: { section: "messages" } });
+    else navigate({ to: "/admin/dashboard", search: { section: "messages", sub: "" } });
   }
 
   async function handleReset(e: React.FormEvent) {

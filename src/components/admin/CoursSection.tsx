@@ -103,9 +103,11 @@ function formatBytes(b: number | null) {
 
 // ── Main Component ────────────────────────────────────────────────────────────
 
-export function CoursSection() {
-  const [tab, setTab] = useState<"modules" | "listes" | "telechargements">("modules");
+export function CoursSection({ sub }: { sub?: "modules" | "listes" | "telechargements" }) {
+  const [tab, setTab] = useState<"modules" | "listes" | "telechargements">(sub ?? "modules");
   const [sqlNeeded, setSqlNeeded] = useState(false);
+
+  useEffect(() => { if (sub) setTab(sub); }, [sub]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -115,15 +117,6 @@ export function CoursSection() {
           <pre className="font-mono text-[10px] text-primary/80 bg-primary/5 rounded-sm p-3 overflow-x-auto whitespace-pre-wrap">{SQL}</pre>
         </div>
       )}
-      {/* Tabs */}
-      <div className="flex gap-1 border-b border-foreground/10 pb-0">
-        {([["modules", "Modules"], ["listes", "Listes de classe"], ["telechargements", "Téléchargements"]] as const).map(([id, label]) => (
-          <button key={id} onClick={() => setTab(id)}
-            className={`px-4 py-2 font-dm-sans text-xs font-semibold uppercase tracking-widest transition-colors border-b-2 -mb-px ${tab === id ? "border-primary text-primary" : "border-transparent text-foreground/40 hover:text-foreground"}`}>
-            {label}
-          </button>
-        ))}
-      </div>
       {tab === "modules" && <ModulesTab onSqlError={() => setSqlNeeded(true)} />}
       {tab === "listes" && <ListesTab onSqlError={() => setSqlNeeded(true)} />}
       {tab === "telechargements" && <TelechargTab onSqlError={() => setSqlNeeded(true)} />}

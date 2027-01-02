@@ -20,7 +20,7 @@ export function HomeSection() {
   const dateStr = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
   function goTo(section: string) {
-    navigate({ to: "/admin/dashboard", search: { section }, replace: true });
+    navigate({ to: "/admin/dashboard", search: { section, sub: "" }, replace: true });
   }
 
   useEffect(() => {

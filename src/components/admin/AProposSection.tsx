@@ -25,8 +25,10 @@ const inputCls = "rounded-sm border border-foreground/10 bg-background px-3 py-2
 
 type SubTab = "profil" | "reseaux" | "rdv" | "hero" | "galerie" | "merci";
 
-export function AProposSection() {
-  const [subTab, setSubTab] = useState<SubTab>("profil");
+export function AProposSection({ sub }: { sub?: SubTab }) {
+  const [subTab, setSubTab] = useState<SubTab>(sub ?? "profil");
+
+  useEffect(() => { if (sub) setSubTab(sub); }, [sub]);
   const [profil, setProfil] = useState<Profil | null>(null);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({ nom: "", titre: "", institution: "", bio: "", email: "", photo_url: "", cv_url: "" });
@@ -127,7 +129,7 @@ export function AProposSection() {
 
   return (
     <div className="max-w-2xl">
-      <div className="flex gap-1 mb-6 border-b border-foreground/10">
+      <div className="hidden">
         {subTabs.map((t) => (
           <button
             key={t.id}
